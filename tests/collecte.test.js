@@ -64,6 +64,13 @@ test('première collecte, puis rien en double', async () => {
     w.ranks.zoe = solo('IRON', 'III', 5); w.now += 30 * MIN;
     eq((await w.go(b)).ranks.map(r => [r.div, r.lp]), [['IV', 40], ['III', 5]]);
 });
+test('défaite à 0 LP : le rang ne bouge pas mais le nombre de parties est noté', async () => {
+    const w = world(), rank = (lp, wins, losses) => [{ ...solo('IRON', 'IV', lp)[0], wins, losses }];
+    w.add('A', START + H, { zoe: [100, true] }); w.ranks = { zoe: rank(0, 3, 2) };
+    const a = await w.go(null); w.ranks.zoe = rank(0, 3, 3); w.now += 30 * MIN;
+    const b = await w.go(a); w.now += 30 * MIN;
+    eq((await w.go(b)).ranks.map(r => [r.lp, r.n]), [[0, 5], [0, 6]]);
+});
 test('rang ignoré tant qu\'aucune partie de la saison n\'est jouée', async () => {
     const w = world(); w.ranks = { zoe: solo('DIAMOND', 'I', 50) };
     eq((await w.go(null)).ranks, []);

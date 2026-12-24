@@ -280,6 +280,30 @@ summary{cursor:pointer; color:var(--ink2)}
 }
 .h2{font-size:clamp(34px,4.4vw,50px)}
 .sr{position:absolute; width:1px; height:1px; overflow:hidden; clip-path:inset(50%); white-space:nowrap}
+.axis{margin:-6px 0 14px -9px}
+.axis button{color:var(--ink2)}
+.axis button:hover{color:var(--ink)}
+.axis button[aria-pressed=true]{color:var(--ink); box-shadow:inset 0 -3px var(--ink)}
+.plot .name{paint-order:stroke; stroke:var(--surface); stroke-width:4px; stroke-linejoin:round}
+.climb{margin-bottom:26px}
+.climb .num{font-size:44px}
+h3.after{margin-top:34px}
+.lp{font-size:15px; margin-right:8px}
+.lp small{font-weight:400}
+.lpbars{list-style:none; display:flex; gap:5px; margin:0; padding:0; min-width:max-content}
+.lpbars li{position:relative; display:flex; flex-direction:column; align-items:center; gap:0; width:36px}
+.lpbars .v{position:relative; display:block; width:100%; height:216px; background:linear-gradient(var(--line),var(--line)) 0 50%/100% 1px no-repeat}
+.lpbars i{position:absolute; left:3px; right:3px; height:var(--h)}
+.lpbars b{position:absolute; left:0; right:0; text-align:center; font:800 18px/1 var(--big)}
+.lpbars .w i{bottom:50%; background:var(--win); transform-origin:bottom}
+.lpbars .w b{bottom:calc(50% + var(--h) + 5px); color:var(--win)}
+.lpbars .d i{top:50%; background:var(--loss); transform-origin:top}
+.lpbars .d b{top:calc(50% + var(--h) + 5px); color:var(--loss)}
+.lpbars .ico{width:32px; height:32px}
+@media (prefers-reduced-motion:no-preference){
+    .lpbars i{animation:rise .5s cubic-bezier(.2,.8,.2,1) both}
+    @keyframes rise{from{transform:scaleY(0)}}
+}
 </style>
 </head>
 <body>
@@ -302,7 +326,7 @@ const TABS = { classement:'Classement', duos:'Duos', champions:'Champions', comp
 const QUEUES = { solo:'Solo/Duo', flex:'Flex', all:'Les deux' };
 const PERIODS = { 0:'Saison', 14:'14 jours', 7:'7 jours' };
 const ROLES = { TOP:'Top', JUNGLE:'Jungle', MIDDLE:'Mid', BOTTOM:'Bot', UTILITY:'Support' };
-const ui = { q:'solo', days:0, hidden:new Set(), a:null, b:null, champ:null, shown:15 };
+const ui = { q:'solo', days:0, axis:'date', hidden:new Set(), a:null, b:null, champ:null, shown:15 };
 let D = null, color, byId;
 let dd = { v:null, names:{} };
 
@@ -328,7 +352,7 @@ const rankQ = () => ui.q === 'flex' ? 'flex' : 'solo';   // « Les deux » : le 
 
 /* ---------- graphique de la montée ---------- */
 function chartHTML(players){
-    return `<div class="card">${players.length > 1 ? `<div class="legend" role="group" aria-label="Joueurs affichés">${players.map(p => `<button data-hide="${esc(p.id)}" aria-pressed="${!ui.hidden.has(p.id)}"><span class="dot" style="--c:${color.get(p.id)}"></span>${esc(p.name)}</button>`).join('')}</div>` : ''}
+    return `<div class="card"><div class="seg axis" role="group" aria-label="Axe du graphique">${Object.entries({ date:'Par date', games:'Par nombre de parties' }).map(([k, t]) => `<button data-axis="${k}" aria-pressed="${ui.axis === k}">${t}</button>`).join('')}</div>${players.length > 1 ? `<div class="legend" role="group" aria-label="Joueurs affichés">${players.map(p => `<button data-hide="${esc(p.id)}" aria-pressed="${!ui.hidden.has(p.id)}"><span class="dot" style="--c:${color.get(p.id)}"></span>${esc(p.name)}</button>`).join('')}</div>` : ''}
         <div class="plot" data-players="${esc(JSON.stringify(players.map(p => p.id)))}"></div>
         <details><summary>Voir les rangs jour par jour</summary><div class="scroll">${dayTable(players)}</div></details></div>`;
 }
@@ -339,10 +363,15 @@ function dayTable(players){
 }
 function drawChart(box){
     const ids = JSON.parse(box.dataset.players), solo = ids.length === 1;
-    const lines = ids.filter(id => solo || !ui.hidden.has(id)).map(id => ({ id, pts:S.rankHistory(D, id, rankQ(), since()) })).filter(l => l.pts.length);
+    const byGame = ui.axis === 'games';
+    const lines = ids.filter(id => solo || !ui.hidden.has(id)).map(id => ({ id, pts:S.rankHistory(D, id, rankQ(), since()).filter(o => !byGame || o.i != null) })).filter(l => l.pts.length);
     if(!lines.length){ box.innerHTML = '<p class="mut" style="margin:24px 0">Aucun rang à afficher avec ces réglages.</p>'; return; }
-    const W = Math.max(280, box.clientWidth), H = W < 560 ? 340 : 440, m = { l:W < 560 ? 62 : 78, r:W < 560 ? 62 : 84, t:12, b:28 };
-    const x0 = Math.max(D.season.start, since()), x1 = D.updatedAt, vals = lines.flatMap(l => l.pts.map(p => p.v));
+    const W = Math.max(280, box.clientWidth), H = W < 560 ? 340 : 440, m = { l:W < 560 ? 62 : 78, r:W < 560 ? 62 : 84, t:solo ? 30 : 12, b:28 };
+    const from = Math.max(D.season.start, since());
+    // par nombre de parties : chacun part de zéro au début de la période, sa ligne s'arrête à sa dernière partie
+    if(byGame) for(const l of lines){ const z = S.climb(D, l.id, rankQ(), since()).games.length, all = S.timeline(D, l.id, rankQ()).games.length; l.pts = l.pts.map(o => ({ ...o, x:Math.max(0, o.i - (all - z)) })); l.end = z; }
+    else for(const l of lines){ for(const o of l.pts) o.x = o.t; l.end = D.updatedAt; }
+    const x0 = byGame ? 0 : from, x1 = byGame ? Math.max(1, ...lines.map(l => l.end)) : D.updatedAt, vals = lines.flatMap(l => l.pts.map(p => p.v));
     let lo = Math.floor(Math.min(...vals) / 100) * 100, hi = Math.ceil((Math.max(...vals) + 1) / 100) * 100;
     if(hi - lo < 300) hi = lo + 300;
     const X = t => m.l + (t - x0) / (x1 - x0) * (W - m.l - m.r), Y = v => H - m.b - (v - lo) / (hi - lo) * (H - m.t - m.b);
@@ -362,34 +391,38 @@ function drawChart(box){
     }
     if(fine) for(let v = lo; v < Math.min(hi, S.APEX); v += 100) g += `<text x="0" y="${(Y(v) + Y(v + 100)) / 2 + 4}">${S.TIER_FR[Math.floor(v / 400)]} ${S.DIVS[v % 400 / 100]}</text>`;
     const nT = W < 560 ? 3 : 6;
-    for(let i = 0; i < nT; i++){ const t = x0 + (x1 - x0) * i / (nT - 1); g += `<text x="${X(t)}" y="${H - 6}" text-anchor="${i ? i === nT - 1 ? 'end' : 'middle' : 'start'}">${day(t)}</text>`; }
+    for(let i = 0; i < nT; i++){ const t = byGame ? Math.round(x1 * i / (nT - 1)) : x0 + (x1 - x0) * i / (nT - 1); g += `<text x="${X(t)}" y="${H - 6}" text-anchor="${i ? i === nT - 1 ? 'end' : 'middle' : 'start'}">${byGame ? i ? num(t) : 'Début' : day(t)}</text>`; }
     for(const l of lines){
         // en escalier : entre deux parties, le rang ne bouge pas
-        const p = l.pts.flatMap((o, i) => i ? [[X(o.t), Y(l.pts[i - 1].v)], [X(o.t), Y(o.v)]] : [[X(o.t), Y(o.v)]]); p.push([X(x1), p[p.length - 1][1]]);
+        const p = l.pts.flatMap((o, i) => i ? [[X(o.x), Y(l.pts[i - 1].v)], [X(o.x), Y(o.v)]] : [[X(o.x), Y(o.v)]]); p.push([X(l.end), p[p.length - 1][1]]);
         g += `<polyline points="${p.map(o => o.map(n => n.toFixed(1)).join()).join(' ')}" fill="none" stroke="${color.get(l.id)}" stroke-width="2.5" stroke-linejoin="round" stroke-linecap="round"/>`;
         l.y = p[p.length - 1][1];
+        if(solo){
+            const top = l.pts.reduce((b, o) => o.v > b.v ? o : b), last = X(top.x) > W - 190;
+            if(l.pts.length > 1 && top.v > l.pts[l.pts.length - 1].v) g += `<circle cx="${X(top.x)}" cy="${Y(top.v)}" r="5" fill="var(--sun)" stroke="var(--ink)" stroke-width="2"/><text class="name" x="${X(top.x) + (last ? -10 : 10)}" y="${Y(top.v) - 11}" text-anchor="${last ? 'end' : 'start'}">${S.rankLabel(top)}, ${top.lp} LP</text>`;
+        }
     }
     // noms au bout des lignes, écartés s'ils se chevauchent
     const ends = lines.map(l => ({ ...l, ly:l.y })).sort((a, b) => a.y - b.y);
     for(let i = 1; i < ends.length; i++) ends[i].ly = Math.max(ends[i].ly, ends[i - 1].ly + 17);
     for(let i = ends.length - 1, max = H - m.b; i >= 0; i--){ ends[i].ly = Math.min(ends[i].ly, max); max = ends[i].ly - 17; }
-    for(const e of ends) g += `<circle cx="${X(x1)}" cy="${e.y}" r="4.5" fill="${color.get(e.id)}" stroke="var(--surface)" stroke-width="2"/>${solo ? '' : `<text class="name" x="${X(x1) + 11}" y="${e.ly + 4}">${esc(byId.get(e.id).name)}</text>`}`;
+    for(const e of ends) g += `<circle cx="${X(e.end)}" cy="${e.y}" r="4.5" fill="${color.get(e.id)}" stroke="var(--surface)" stroke-width="2"/>${solo ? '' : `<text class="name" x="${X(e.end) + 11}" y="${e.ly + 4}">${esc(byId.get(e.id).name)}</text>`}`;
     box.innerHTML = `<svg viewBox="0 0 ${W} ${H}" height="${H}" tabindex="0" role="img" aria-label="Évolution du rang ${QUEUES[rankQ()]}. Flèches gauche et droite pour parcourir les dates ; le tableau sous le graphique donne les mêmes valeurs.">${g}<g class="hover"></g></svg><div class="tip" hidden></div>`;
     const svg = box.firstChild, hv = svg.querySelector('.hover'), tip = box.lastChild;
     let at = x1;
     const show = t => {
-        at = Math.min(x1, Math.max(x0, t));
-        const l = lines.map(l => ({ id:l.id, r:l.pts.filter(p => p.t <= at).pop() })).filter(l => l.r).sort((a, b) => b.r.v - a.r.v);
+        at = Math.min(x1, Math.max(x0, byGame ? Math.round(t) : t));
+        const l = lines.map(l => ({ id:l.id, r:at <= l.end && l.pts.filter(p => p.x <= at).pop() })).filter(l => l.r).sort((a, b) => b.r.v - a.r.v);
         const x = X(at);
         hv.innerHTML = `<line x1="${x}" x2="${x}" y1="${m.t}" y2="${H - m.b}" stroke="var(--ink3)"/>` + l.map(o => `<circle cx="${x}" cy="${Y(o.r.v)}" r="4" fill="${color.get(o.id)}" stroke="var(--surface)" stroke-width="2"/>`).join('');
-        tip.innerHTML = `<div class="mut">${day(at)}, ${hour(at)}</div>` + (l.map(o => `<div><span class="dot" style="--c:${color.get(o.id)}"></span><span>${esc(byId.get(o.id).name)}</span><span>${S.rankLabel(o.r)}, ${o.r.lp} LP</span></div>`).join('') || '<div>Pas encore classés</div>');
+        tip.innerHTML = `<div class="mut">${byGame ? at ? `Après ${games(at)}` : 'Début' : `${day(at)}, ${hour(at)}`}</div>` + (l.map(o => `<div><span class="dot" style="--c:${color.get(o.id)}"></span><span>${esc(byId.get(o.id).name)}</span><span>${S.rankLabel(o.r)}, ${o.r.lp} LP</span></div>`).join('') || '<div>Pas encore classés</div>');
         tip.hidden = false;
         const w = tip.offsetWidth; tip.style.left = Math.max(0, x + 14 + w > W ? x - 14 - w : x + 14) + 'px';
     };
     const hide = () => { hv.innerHTML = ''; tip.hidden = true; };
     svg.onpointermove = svg.onpointerdown = e => { const r = svg.getBoundingClientRect(); show(x0 + ((e.clientX - r.left) * W / r.width - m.l) / (W - m.l - m.r) * (x1 - x0)); };
     svg.onpointerleave = svg.onblur = hide;
-    svg.onkeydown = e => { const s = { ArrowLeft:-1, ArrowRight:1 }[e.key]; if(s){ e.preventDefault(); show(at + s * (x1 - x0) / 40); } else if(e.key === 'Escape') hide(); };
+    svg.onkeydown = e => { const s = { ArrowLeft:-1, ArrowRight:1 }[e.key]; if(s){ e.preventDefault(); show(at + s * (byGame ? 1 : (x1 - x0) / 40)); } else if(e.key === 'Escape') hide(); };
 }
 
 /* ---------- l'ascension : un étendard par joueur, planté à la hauteur de son rang ---------- */
@@ -452,12 +485,12 @@ function replay(){ if(still.matches) return; clock.f = 0; clock.playing = true; 
 /* ---------- pages ---------- */
 function pageClassement(){
     const G = current(), q = rankQ();
-    const list = D.players.map(p => { const h = S.rankHistory(D, p.id, q), last = h[h.length - 1] || null, old = S.rankHistory(D, p.id, q, D.updatedAt - 7 * 864e5)[0]; return { ...S.player(G, p.id), last, gain:last ? last.v - old.v : null }; })
+    const list = D.players.map(p => { const h = S.rankHistory(D, p.id, q), last = h[h.length - 1] || null, old = S.rankHistory(D, p.id, q, D.updatedAt - 7 * 864e5)[0]; return { ...S.player(G, p.id), last, peak:S.climb(D, p.id, q).peak, gain:last ? last.v - old.v : null }; })
         .sort((a, b) => (b.last?.v ?? -1) - (a.last?.v ?? -1));
     return `<h1 class="sr">Classement</h1>${stageHTML(G)}
-    <section class="wrap"><h2>Où en est chacun</h2><p class="sub">Trié par rang ${QUEUES[q]} actuel. Les parties comptées suivent les filtres du haut.</p><div class="card scroll"><table><thead><tr><th class="l">Joueur</th><th class="l">Rang</th><th>Sur 7 jours</th><th>Parties</th><th>Winrate</th><th>KDA</th><th class="l">5 dernières</th></tr></thead><tbody>
-    ${list.map(x => `<tr><td class="l">${who(x.p)}</td><td class="l"><span class="rank">${S.rankLabel(x.last)}</span> ${x.last ? `<small>${x.last.lp} LP</small>` : ''}</td><td class="${x.gain > 0 ? 'up' : x.gain < 0 ? 'down' : ''}">${x.gain == null ? '–' : signed(x.gain) + ' LP'}</td><td>${num(x.n)}</td><td>${wr(x)}</td><td>${num(x.kda, 2)}</td><td class="l">${x.n ? form(x.form) : '–'}</td></tr>`).join('')}</tbody></table></div></section>
-    <section class="wrap"><h2>La course ${q === 'flex' ? 'en Flex' : 'en Solo/Duo'}</h2><p class="sub">Survole ou touche le graphique pour lire les rangs à une date.</p>${chartHTML(D.players)}</section>`;
+    <section class="wrap"><h2>Où en est chacun</h2><p class="sub">Trié par rang ${QUEUES[q]} actuel. Les parties comptées suivent les filtres du haut.</p><div class="card scroll"><table><thead><tr><th class="l">Joueur</th><th class="l">Rang</th><th>Sur 7 jours</th><th class="l">Meilleur rang</th><th>Parties</th><th>Winrate</th><th>KDA</th><th class="l">5 dernières</th></tr></thead><tbody>
+    ${list.map(x => `<tr><td class="l">${who(x.p)}</td><td class="l"><span class="rank">${S.rankLabel(x.last)}</span> ${x.last ? `<small>${x.last.lp} LP</small>` : ''}</td><td class="${x.gain > 0 ? 'up' : x.gain < 0 ? 'down' : ''}">${x.gain == null ? '–' : signed(x.gain) + ' LP'}</td><td class="l">${x.peak ? `${S.rankLabel(x.peak)} <small>${x.peak.lp} LP</small>` : '–'}</td><td>${num(x.n)}</td><td>${wr(x)}</td><td>${num(x.kda, 2)}</td><td class="l">${x.n ? form(x.form) : '–'}</td></tr>`).join('')}</tbody></table></div></section>
+    <section class="wrap"><h2>La course ${q === 'flex' ? 'en Flex' : 'en Solo/Duo'}</h2><p class="sub">Survole ou touche le graphique pour lire les rangs. Par nombre de parties, tu vois qui monte le plus vite à efforts égaux.</p>${chartHTML(D.players)}</section>`;
 }
 function clash(d, G, cls){
     const fav = (me, other) => { const m = {}; for(const g of G){ const a = g.ps.find(x => x.p === me), b = g.ps.find(x => x.p === other); if(a && b && a.team === b.team) m[a.champ] = (m[a.champ] || 0) + 1; } return Object.keys(m).sort((x, y) => m[y] - m[x])[0]; };
@@ -506,10 +539,22 @@ function pageComparer(){
     </div>${side(b, rb)}</div>
     <p class="sub" style="margin-top:18px">${d ? `Dans la même équipe : ${games(d.n)}, ${pct(d.wr)} de victoires.` : 'Aucune partie dans la même équipe avec ces filtres.'}${a.roles[0]?.key && b.roles[0]?.key && a.roles[0].key !== b.roles[0].key ? ` Leurs rôles sont différents (${ROLES[a.roles[0].key]} et ${ROLES[b.roles[0].key]}) : CS, dégâts et vision se comparent mal.` : ''}</p>`}</section>`;
 }
+// LP d'une partie, quand un relevé de rang a pu l'isoler
+const lpOf = (g, p) => { const k = p + g.q; if(lpMemo.data !== D) lpMemo = { data:D }; return (lpMemo[k] ||= S.timeline(D, p, g.q).lp).get(g.id); };
+const lpTag = x => x ? `<b class="lp ${x.lp > 0 ? 'up' : x.lp < 0 ? 'down' : ''}">${signed(x.lp)} LP${x.n > 1 ? ` <small>en ${x.n} parties</small>` : ''}</b>` : '';
+let lpMemo = {};
+// une barre par partie : hauteur = LP gagnés ou perdus
+function lpBars(id){
+    const c = S.climb(D, id, rankQ(), since()), list = c.games.slice(-24), max = Math.max(30, ...list.map(x => c.lp.get(x.g.id)).filter(x => x?.n === 1).map(x => Math.abs(x.lp)));
+    if(!list.some(x => c.lp.get(x.g.id)?.n === 1)) return '';
+    const holes = list.some(x => c.lp.get(x.g.id)?.n !== 1);
+    return `<h3 class="after">LP partie par partie</h3><p class="sub">${list.length > 1 ? `Ses ${list.length} dernières parties, la plus récente à droite.` : 'Sa dernière partie.'}${holes ? ' Un point d\'interrogation : le rang n\'a pas pu être relevé juste avant et juste après, les LP exacts sont inconnus.' : ''}</p>
+    <div class="card scroll" tabindex="0" role="group" aria-label="LP partie par partie"><ol class="lpbars">${list.map(({ g, me }) => { const x = c.lp.get(g.id), ok = x?.n === 1, h = ok ? Math.max(3, Math.abs(x.lp) / max * 78) : 5; return `<li class="${me.win ? 'w' : 'd'}"><span class="v" style="--h:${h.toFixed(0)}px"><i></i><b>${ok ? signed(x.lp) : '?'}</b></span>${icon(me.champ, true)}<span class="sr">${me.win ? 'Victoire' : 'Défaite'} avec ${esc(champName(me.champ))}, ${day(g.t)}</span></li>`; }).join('')}</ol></div>`;
+}
 const gameHTML = g => {
     const clash = new Set(g.ps.map(p => p.team)).size > 1, w = g.ps[0].win;
     return `<article class="game" style="--t:${clash ? 'var(--ink)' : w ? 'var(--win)' : 'var(--loss)'}"><div class="meta"><div class="res">${clash ? 'Face à face' : w ? 'Victoire' : 'Défaite'}</div><div>${QUEUES[g.q]}, ${Math.round(g.dur / 60)} min</div><div>${day(g.t)}, ${hour(g.t)}</div></div>
-    <div class="players">${g.ps.map(p => `<div><div class="slice">${art(p.champ, 'loading').replace('<img', '<img loading="lazy"')}</div><div>${who(p.p)}<div class="kda">${p.k} / ${p.d} / ${p.a}</div><small>${esc(champName(p.champ))}${clash ? p.win ? ', gagné' : ', perdu' : ''}</small></div></div>`).join('')}</div></article>`;
+    <div class="players">${g.ps.map(p => `<div><div class="slice">${art(p.champ, 'loading').replace('<img', '<img loading="lazy"')}</div><div>${who(p.p)}<div class="kda">${p.k} / ${p.d} / ${p.a}</div>${lpTag(lpOf(g, p.p))}<small>${esc(champName(p.champ))}${clash ? p.win ? ', gagné' : ', perdu' : ''}</small></div></div>`).join('')}</div></article>`;
 };
 const feed = G => G.slice(0, ui.shown).map(gameHTML).join('') + (G.length > ui.shown ? `<button class="btn more" data-more>Afficher 15 parties de plus</button>` : '');
 function pageParties(){
@@ -525,9 +570,13 @@ function pageParties(){
 function pageJoueur(id){
     const G = current(), s = S.player(G, id), p = byId.get(id), last = S.rankHistory(D, id, rankQ()).pop() || null, mates = S.duos(G).filter(d => d.a === id || d.b === id);
     const fact = (t, v, d) => `<div><dt>${t}</dt><dd><div class="num">${v}</div>${d}</dd></div>`;
+    const climbFacts = () => {
+        const c = S.climb(D, id, rankQ(), since()); if(!c.first) return '';
+        return `<dl class="facts climb">${fact('Progression', signed(c.gain), `LP depuis ${S.rankLabel(c.first)}, ${c.first.lp} LP`)}${fact('Meilleur rang de la saison', S.rankLabel(c.peak), `${c.peak.lp} LP, le ${day(c.peak.t)}`)}${c.onWin != null ? fact('Par victoire', signed(Math.round(c.onWin)), 'LP en moyenne') : ''}${c.onLoss != null ? fact('Par défaite', signed(Math.round(c.onLoss)), 'LP en moyenne') : ''}</dl>`;
+    };
     return `<div class="banner">${s.champs[0] ? art(s.champs[0].key) : ''}<div class="plate" style="--c:${color.get(id)}"><h1>${esc(p.name)}</h1><p>${S.rankLabel(last)}${last ? `, ${last.lp} LP` : ''} en ${QUEUES[rankQ()]}<br><small>${esc(p.riotId)}</small></p></div></div>
     ${!s.n ? `<section class="wrap">${empty('Aucune partie avec ces filtres.')}</section>` : `<section class="wrap"><dl class="facts">${fact('Winrate', pct(s.wr), `${s.w} V, ${s.l} D`)}${fact('KDA', num(s.kda, 2), `${num(s.k / s.n, 1)} / ${num(s.d / s.n, 1)} / ${num(s.a / s.n, 1)} par partie`)}${fact(s.streak > 0 ? 'Victoires d\'affilée' : 'Défaites d\'affilée', Math.abs(s.streak), 'Série en cours')}${fact('Rôle principal', ROLES[s.roles[0].key] || '–', `${games(s.roles[0].n)} sur ${s.n}`)}</dl></section>
-    <section class="wrap"><h2>Sa montée</h2><p class="sub">${QUEUES[rankQ()]}</p>${chartHTML([p])}</section>
+    <section class="wrap"><h2>Sa montée</h2><p class="sub">${QUEUES[rankQ()]}, depuis ${ui.days ? `${ui.days} jours` : 'le début de la saison'}.</p>${climbFacts()}${chartHTML([p])}${lpBars(id)}</section>
     <section class="wrap"><h2>Ses champions</h2><p class="sub">${s.best ? `Meilleur : ${esc(champName(s.best.key))}.` : ''} ${s.worst ? `Pire : ${esc(champName(s.worst.key))}.` : ''}</p>${champTable(s.champs)}</section>
     ${mates.length ? `<section class="wrap"><h2>Avec qui ça marche</h2><p class="sub">Du duo le plus solide au plus fragile.</p><div class="card scroll"><table><thead><tr><th class="l">Partenaire</th><th>Parties</th><th>Winrate</th></tr></thead><tbody>${mates.map(d => `<tr><td class="l">${who(d.a === id ? d.b : d.a)}</td><td>${d.n}</td><td>${wr(d)}</td></tr>`).join('')}</tbody></table></div></section>` : ''}
     <section class="wrap"><h2>Ses dernières parties</h2><p class="sub">${games(s.n)} avec ces filtres.</p>${feed(s.list.map(x => x.g))}</section>`}`;
@@ -551,6 +600,7 @@ function render(){
     $('#main').innerHTML = id ? pageJoueur(id) : PAGES[r]();
     document.title = (id ? byId.get(id).name : TABS[r]) + ', Arc LoL';
     document.querySelectorAll('.plot').forEach(drawChart);
+    document.querySelectorAll('.lpbars').forEach(l => { l.parentElement.scrollLeft = 1e5; });   // les plus récentes d'abord visibles
     startStage();
 }
 // garde le focus clavier sur le bouton qui vient d'être utilisé
@@ -566,6 +616,7 @@ document.addEventListener('click', e => {
     if(b.dataset.q){ ui.q = b.dataset.q; ui.shown = 15; refresh(`[data-q="${ui.q}"]`); }
     else if(b.dataset.days){ ui.days = +b.dataset.days; ui.shown = 15; refresh(`[data-days="${ui.days}"]`); }
     else if(b.dataset.hide){ const id = b.dataset.hide; ui.hidden.has(id) ? ui.hidden.delete(id) : ui.hidden.add(id); refresh(`[data-hide="${CSS.escape(id)}"]`); }
+    else if(b.dataset.axis){ ui.axis = b.dataset.axis; refresh(`[data-axis="${ui.axis}"]`); }
     else if('more' in b.dataset){ ui.shown += 15; refresh('[data-more]'); }
 });
 document.addEventListener('change', e => { const k = { champSel:'champ', selA:'a', selB:'b' }[e.target.id]; if(k){ ui[k] = e.target.value; refresh('#' + e.target.id); } });

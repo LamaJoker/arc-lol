@@ -167,8 +167,8 @@ export async function collect({ key, players, state, config, fetch = globalThis.
                 const q = LEAGUES[e.queueType];
                 // sans partie cette saison, Riot peut encore donner le rang de la saison d'avant
                 if (!q || ![...games.values()].some(g => g.q === q && !g.remake && g.ps.some(x => x.p === p.id))) continue;
-                const r = { p: p.id, q, t: clock(), tier: e.tier, div: e.rank, lp: e.leaguePoints }, last = ranks.filter(x => x.p === p.id && x.q === q).pop();
-                if (!last || last.tier !== r.tier || last.div !== r.div || last.lp !== r.lp) ranks.push(r);
+                const r = { p: p.id, q, t: clock(), tier: e.tier, div: e.rank, lp: e.leaguePoints, n: (e.wins || 0) + (e.losses || 0) }, last = ranks.filter(x => x.p === p.id && x.q === q).pop();
+                if (!last || last.tier !== r.tier || last.div !== r.div || last.lp !== r.lp || last.n !== r.n) ranks.push(r);
             }
         } catch (e) {
             if (e instanceof FatalError) throw e;

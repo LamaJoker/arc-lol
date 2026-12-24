@@ -24,7 +24,7 @@
     const SYNERGY = { 'brume|pixel': .14, 'moka|sardine': .09, 'sardine|turbo': -.13, 'moka|zephyr': -.1, 'turbo|zephyr': .04 };
     const syn = (a, b) => SYNERGY[[a.key, b.key].sort().join('|')] || 0;
     const days = 24;
-    const games = [], ranks = [], cur = {};
+    const games = [], ranks = [], cur = {}, played = {};
 
     function moveRank(p, q, win, t) {
         const k = p.id + q, c = cur[k];
@@ -33,8 +33,9 @@
             const gap = (p.goal - (q === 'flex' ? 250 : 0) - c) / 22;
             cur[k] = Math.max(0, Math.round(c + (win ? Math.min(85, Math.max(18, 24 + gap)) : -Math.min(28, Math.max(12, 21 - gap / 3)))));
         }
+        played[k] = (played[k] || 0) + 1;
         const v = cur[k], ti = Math.min(6, Math.floor(v / 400));
-        ranks.push({ p: p.id, q, t, tier: S.TIERS[ti], div: S.DIVS[Math.min(3, Math.floor((v - ti * 400) / 100))], lp: v % 100 });
+        ranks.push({ p: p.id, q, t, tier: S.TIERS[ti], div: S.DIVS[Math.min(3, Math.floor((v - ti * 400) / 100))], lp: v % 100, n: played[k] });
     }
     function play(team, q, t) {
         const dur = int(1080, 2520), remake = rnd() < .012;

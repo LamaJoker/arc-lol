@@ -48,6 +48,28 @@ test('historique de rang : repart du dernier relevé avant la période', () => {
     const r = (t, lp) => ({ p: 'a', q: 'solo', t, tier: 'IRON', div: 'IV', lp });
     eq(S.rankHistory({ ranks: [r(1, 10), r(5, 20), r(9, 30)] }, 'a', 'solo', 7).map(x => [x.t, x.v]), [[7, 20], [9, 30]]);
 });
+// LP de chaque partie : MIN = une minute, partie i finie à la minute 60 × i
+const M = 6e4, one = (i, win, o = {}) => ({ id: 'P' + i, t: (60 * i - 20) * M, dur: 1200, q: 'solo', remake: false, ps: [P('a', win)], ...o });
+const at = (min, n, lp) => ({ p: 'a', q: 'solo', t: min * M, tier: 'GOLD', div: 'IV', lp, n });
+const lps = (games, ranks) => [...S.timeline({ games, ranks }, 'a', 'solo').lp].map(([id, x]) => [id, x.lp, x.n]);
+test('LP par partie : un relevé après chaque partie', () => {
+    const g = [one(1, true), one(2, true), one(3, false), one(4, false)], r = [at(70, 1, 20), at(130, 2, 42), at(190, 3, 25), at(250, 4, 25)];
+    eq(lps(g, r), [['P2', 22, 1], ['P3', -17, 1], ['P4', 0, 1]]);
+    eq(S.rankHistory({ games: g, ranks: r }, 'a', 'solo').map(x => [x.t / M, x.i]), [[60, 1], [120, 2], [180, 3], [240, 4]]);
+});
+test('LP par partie : plusieurs parties entre deux relevés, l\'écart est groupé', () => {
+    eq(lps([1, 2, 3, 4].map(i => one(i, i !== 3)), [at(70, 1, 20), at(250, 4, 45)]), [['P4', 25, 3]]);
+});
+test('LP par partie : compteur de Riot en retard d\'une partie, puis à jour', () => {
+    const g = [1, 2, 3, 4, 5].map(i => one(i, true));
+    eq(lps(g, [at(70, 1, 10), at(121, 1, 10), at(150, 2, 30), at(190, 3, 50), at(250, 4, 70), at(310, 5, 90)]).map(x => x[1]), [20, 20, 20, 20]);
+});
+test('LP par partie : rien d\'inventé quand une partie manque, qu\'un remake s\'en mêle ou que le signe est impossible', () => {
+    eq(lps([one(1, true), one(3, true)], [at(70, 1, 10), at(130, 2, 30), at(190, 3, 50)]).filter(x => x[0] !== 'P3'), []);
+    eq(lps([one(1, true), one(2, false, { remake: true }), one(3, true)], [at(70, 1, 10), at(190, 2, 31)]), [['P3', 21, 1]]);
+    eq(lps([one(1, true), one(2, true)], [at(70, 1, 50), at(130, 2, 40)]), []);
+    eq(lps([one(1, true), one(2, true)], [at(70, 1, 50), at(130, 1, 45)]), [], 'LP perdus sans jouer');
+});
 test('simulation avec les vrais prénoms : même tirage identique, autre tirage différent', () => {
     const players = ['A', 'B', 'C', 'D'].map(n => ({ id: n.toLowerCase(), name: n, riotId: n + '#1' })), start = Date.parse('2027-01-06T23:00:00Z');
     const x = simulate({ players, seed: 1, start }), y = simulate({ players, seed: 1, start });
@@ -69,6 +91,11 @@ for (let seed = 0; seed < 12; seed++) test('simulation cohérente, tirage ' + se
         ok(l.every((x, i) => !i || x.t >= l[i - 1].t + l[i - 1].dur * 1000), p.id);
     }
     ok(demo.games.every(x => x.ps.reduce((s, y) => s + y.k, 0) <= x.ps[0].tk));
+    // les LP partie par partie redonnent exactement la montée totale
+    for (const p of demo.players) for (const q of ['solo', 'flex']) {
+        const c = S.climb(demo, p.id, q); if (!c.first) continue;
+        eq([...c.lp.values()].reduce((x, y) => x + y.lp, 0), c.gain); eq([...c.lp.values()].filter(x => x.n === 1).length, c.games.length - 1);
+    }
     ok(demo.ranks.every(r => r.lp >= 0 && r.div && r.tier));
     eq(S.records([], demo.players).kills, null);
 });

@@ -1,7 +1,7 @@
 /* Calcul des statistiques du groupe. Aucune dépendance : utilisé par la page et par les tests Node.
    Format des données :
    { season:{name,start}, updatedAt, demo, players:[{id,name,riotId}],
-     ranks:[{p,q,t,tier,div,lp}],                relevés de rang, q = 'solo' | 'flex'
+     ranks:[{p,q,t,tier,div,lp,n}],              relevés de rang, q = 'solo' | 'flex', n = victoires + défaites de la saison à ce moment
      games:[{id,t,dur,q,remake,ps:[{p,team,win,champ,role,k,d,a,cs,dmg,vis,tk}]}] }   ps = seulement les membres du groupe */
 (function (root) {
     'use strict';
@@ -90,11 +90,45 @@
         }
         return [...m.values()].map(d => ({ ...d, l: d.n - d.w, wr: d.w / d.n })).sort((x, y) => score(y) - score(x) || y.n - x.n);
     }
+    /* Relie les relevés de rang aux parties. Riot ne donne pas les LP d'une partie, mais chaque relevé porte le nombre
+       de parties jouées : s'il n'y en a qu'une entre deux relevés, l'écart de LP est le sien.
+       Rend { snaps, lp }. snaps : relevés datés de la fin de la partie qui les explique, i = nombre de parties jouées ;
+       lp : partie -> { lp, n }, n = nombre de parties que couvre l'écart (il est noté sur la dernière). */
+    function timeline(data, p, q) {
+        const snaps = data.ranks.filter(r => r.p === p && r.q === q).sort((a, b) => a.t - b.t).map(r => ({ ...r, seen: r.t, v: rankValue(r) }));
+        const games = (data.games || []).filter(g => g.q === q && !g.remake).map(g => ({ g, me: g.ps.find(x => x.p === p), end: g.t + g.dur * 1000 })).filter(x => x.me).sort((a, b) => a.end - b.end);
+        const lp = new Map(), votes = new Map();
+        // décalage entre le compteur de Riot et nos parties : le plus fréquent, car un relevé isolé peut avoir une partie de retard
+        for (const s of snaps) if (s.n != null) { const o = games.filter(x => x.end <= s.t).length - s.n; votes.set(o, (votes.get(o) || 0) + 1); }
+        const off = [...votes].sort((a, b) => b[1] - a[1] || a[0] - b[0])[0]?.[0];
+        let prev = null;
+        for (const s of snaps) {
+            if (s.n == null) { prev = null; continue; }
+            const at = s.n + off, part = prev && s.n > prev.n ? games.slice(Math.max(0, prev.n + off), Math.max(0, at)) : [];
+            // les parties doivent tomber entre les deux relevés, à cinq minutes près (Riot met un moment à compter) ; sinon il en manque une et on n'attribue rien
+            const sure = part.length && part.length === s.n - prev.n && part.every(x => x.end <= s.seen + 3e5 && x.end >= prev.seen - 3e5);
+            if (sure) {
+                const d = s.v - prev.v, one = part.length === 1;
+                if (!one || (part[0].me.win ? d > 0 : d <= 0)) lp.set(part[part.length - 1].g.id, { lp: d, n: part.length });
+            }
+            const from = games[at - 1];
+            if (from && from.end <= s.seen && (!prev || s.n !== prev.n)) s.t = Math.max(prev ? prev.t : 0, from.end);
+            s.i = Math.min(games.length, Math.max(0, at));
+            prev = s;
+        }
+        return { snaps, lp, games };
+    }
+    function climb(data, p, q, since = 0) {
+        const { snaps, lp, games } = timeline(data, p, q), kept = rankHistory(data, p, q, since);
+        const one = games.filter(x => x.end >= since && lp.get(x.g.id)?.n === 1).map(x => ({ win: x.me.win, lp: lp.get(x.g.id).lp }));
+        const avg = w => { const l = one.filter(x => x.win === w); return l.length >= MIN ? l.reduce((s, x) => s + x.lp, 0) / l.length : null; };
+        return { lp, games: games.filter(x => x.end >= since), peak: snaps.reduce((b, s) => !b || s.v > b.v ? s : b, null), gain: kept.length ? kept[kept.length - 1].v - kept[0].v : null, first: kept[0] || null, onWin: avg(true), onLoss: avg(false) };
+    }
     function rankHistory(data, p, q, since = 0) {
-        const all = data.ranks.filter(r => r.p === p && r.q === q).sort((a, b) => a.t - b.t);
+        const all = timeline(data, p, q).snaps;
         const before = all.filter(r => r.t < since).pop();
         const kept = all.filter(r => r.t >= since);
-        return (before ? [{ ...before, t: since }] : []).concat(kept).map(r => ({ ...r, v: rankValue(r) }));
+        return (before ? [{ ...before, t: since }] : []).concat(kept);
     }
     function records(games, players) {
         const all = players.flatMap(p => rows(games, p.id).map(x => ({ ...x, p: p.id })));
@@ -105,6 +139,6 @@
             cs: top(x => x.me.cs / x.g.dur), long: top(x => x.g.dur), wins: series(true), losses: series(false)
         };
     }
-    const api = { TIERS, TIER_FR, DIVS, MIN, APEX, rankValue, rankLabel, filterGames, rows, sum, streak, longest, champions, player, duos, rankHistory, records, bestWorst };
+    const api = { TIERS, TIER_FR, DIVS, MIN, APEX, rankValue, rankLabel, filterGames, rows, sum, streak, longest, champions, player, duos, rankHistory, timeline, climb, records, bestWorst };
     if (typeof module === 'object' && module.exports) module.exports = api; else root.ArcStats = api;
 })(typeof window === 'undefined' ? globalThis : window);
