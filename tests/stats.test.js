@@ -1,5 +1,5 @@
 const test = require('node:test'), eq = require('node:assert').deepStrictEqual, ok = require('node:assert').ok;
-const S = require('../site/stats.js'), demo = require('../site/demo.js');
+const S = require('../site/stats.js'), simulate = require('../site/demo.js');
 
 const P = (p, win, o = {}) => ({ p, team: 100, win, champ: 'Ahri', role: 'MIDDLE', k: 2, d: 1, a: 3, cs: 100, dmg: 1000, vis: 10, tk: 10, ...o });
 let t = 0;
@@ -48,14 +48,21 @@ test('historique de rang : repart du dernier relevé avant la période', () => {
     const r = (t, lp) => ({ p: 'a', q: 'solo', t, tier: 'IRON', div: 'IV', lp });
     eq(S.rankHistory({ ranks: [r(1, 10), r(5, 20), r(9, 30)] }, 'a', 'solo', 7).map(x => [x.t, x.v]), [[7, 20], [9, 30]]);
 });
-test('exemple cohérent', () => {
+test('simulation avec les vrais prénoms : même tirage identique, autre tirage différent', () => {
+    const players = ['A', 'B', 'C', 'D'].map(n => ({ id: n.toLowerCase(), name: n, riotId: n + '#1' })), start = Date.parse('2027-01-06T23:00:00Z');
+    const x = simulate({ players, seed: 1, start }), y = simulate({ players, seed: 1, start });
+    eq(x, y); ok(JSON.stringify(simulate({ players, seed: 2, start }).games) !== JSON.stringify(x.games));
+    eq(x.players, players); ok(x.demo && x.games.every(g => g.t >= start));
+});
+for (let seed = 0; seed < 12; seed++) test('simulation cohérente, tirage ' + seed, () => {
+    const demo = seed ? simulate({ seed, players: Array.from({ length: seed === 11 ? 9 : 4 }, (_, i) => ({ id: 'p' + i, name: 'P' + i })) }) : simulate();
     const g = S.filterGames(demo);
-    ok(g.length > 100, String(g.length));
+    ok(g.length > 60, String(g.length));
     for (const p of demo.players) {
         const s = S.player(g, p.id);
         eq(s.w + s.l, s.n); eq(s.alone.n + s.together.n, s.n);
         eq(s.champs.reduce((x, c) => x + c.n, 0), s.n);
-        ok(s.best && s.worst && s.kp <= 1);
+        ok(s.n && s.kp <= 1);
         eq(demo.ranks.filter(r => r.p === p.id).length, s.n);
         // personne ne joue deux parties en même temps
         const l = demo.games.filter(x => x.ps.some(y => y.p === p.id)).sort((a, b) => a.t - b.t);

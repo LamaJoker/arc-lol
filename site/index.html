@@ -26,7 +26,10 @@ button,select{font:inherit; color:inherit}
 header{display:flex; flex-wrap:wrap; align-items:baseline; gap:4px 18px; padding:26px 0 14px}
 h1{margin:0; font-size:30px; line-height:1.1; font-weight:800; font-stretch:80%}
 .when{color:var(--ink2); font-size:13px}
-.demo{margin:0 0 14px; padding:9px 13px; border-radius:8px; background:#3a2d10; color:#ffdf9c; font-size:13px}
+.demo[hidden]{display:none}
+.demo .btn{min-height:36px; padding:0 14px; background:#5b4818; color:#ffeecb}
+.demo .btn:hover{background:#6f5920}
+.demo{display:flex; flex-wrap:wrap; align-items:center; gap:8px 16px; margin:0 0 14px; padding:9px 13px; border-radius:8px; background:#3a2d10; color:#ffdf9c; font-size:13px}
 nav{display:flex; gap:2px; overflow-x:auto; border-bottom:1px solid var(--line); scrollbar-width:none}
 nav a{padding:11px 14px; text-decoration:none; color:var(--ink2); white-space:nowrap; border-bottom:3px solid transparent; margin-bottom:-1px; font-weight:600}
 nav a:hover{color:var(--ink)}
@@ -351,18 +354,21 @@ addEventListener('resize', () => { if(innerWidth === width) return; width = inne
 /* ---------- chargement ---------- */
 const CODE = 'arcLol_code';
 const saved = { get(){ try { return localStorage.getItem(CODE); } catch { return null; } }, set(v){ try { v ? localStorage.setItem(CODE, v) : localStorage.removeItem(CODE); } catch {} } };
-let loadedAt = 0;
+let loadedAt = 0, draw = 1;   // draw : numéro de la simulation affichée avant la saison
 function show(data){
     D = data; loadedAt = Date.now();
     color = new Map(D.players.map((p, i) => [p.id, i < 8 ? `var(--s${i + 1})` : 'var(--ink3)']));
     byId = new Map(D.players.map(p => [p.id, p]));
     for(const [k, i] of [['a', 0], ['b', 1], ['champ', 0]]) if(!byId.has(ui[k])) ui[k] = D.players[i]?.id ?? D.players[0]?.id;
-    const late = Math.floor((Date.now() - D.updatedAt) / 36e5), notes = D.demo ? ['Données d\'exemple : ces joueurs et ces parties sont inventés.'] : [...(D.warnings || [])];
+    const real = D;
+    if(!D.demo && D.updatedAt < D.season.start) D = { ...ArcDemo({ players:D.players, seed:draw, start:D.season.start + 18 * 36e5 }), warnings:D.warnings };
+    const sim = D !== real, late = Math.floor((Date.now() - D.updatedAt) / 36e5), notes = D.demo && !sim ? ['Données d\'exemple : ces joueurs et ces parties sont inventés.'] : [...(D.warnings || [])];
     if(!D.demo && late >= 3) notes.unshift(`Données pas à jour depuis ${late < 48 ? late + ' heures' : Math.floor(late / 24) + ' jours'}.`);
+    if(sim) notes.unshift(`Simulation : ces parties et ces rangs sont inventés. Le vrai suivi commence le ${new Date(real.season.start).toLocaleDateString('fr-FR', { day:'numeric', month:'long' })}.`);
     $('#notice').hidden = !notes.length; $('#notice').textContent = notes.join(' · ');
-    $('#when').textContent = `${D.season.name} · mis à jour le ${day(D.updatedAt)} à ${hour(D.updatedAt)}`;
-    $('#out').hidden = !!D.demo;
-    if(D.updatedAt < D.season.start){ $('#nav').innerHTML = $('#filters').innerHTML = ''; $('#main').innerHTML = empty(`Début du suivi : ${new Date(D.season.start).toLocaleDateString('fr-FR', { day:'numeric', month:'long' })}. ${D.players.length} joueur${D.players.length > 1 ? 's' : ''} au départ : ${D.players.map(p => esc(p.name)).join(', ')}.`); D = null; return; }
+    if(sim){ const b = document.createElement('button'); b.className = 'btn'; b.textContent = 'Autre simulation'; b.onclick = () => { draw++; show(real); $('#notice button').focus({ preventScroll:true }); }; $('#notice').append(b); }
+    $('#when').textContent = sim ? `${D.season.name} · trois semaines simulées` : `${D.season.name} · mis à jour le ${day(D.updatedAt)} à ${hour(D.updatedAt)}`;
+    $('#out').hidden = !!D.demo && !sim;
     refresh();
 }
 function login(box, error = ''){
@@ -377,10 +383,10 @@ function login(box, error = ''){
 }
 async function load(quiet){
     // page ouverte depuis le disque, ou site sans données : on montre l'exemple
-    if(location.protocol === 'file:'){ show(window.ARC_DATA); return; }
+    if(location.protocol === 'file:'){ show(ArcDemo()); return; }
     try {
         const r = await fetch('donnees.json', { cache:'no-cache' });
-        if(r.status === 404){ if(!quiet) show(window.ARC_DATA); return; }
+        if(r.status === 404){ if(!quiet) show(ArcDemo()); return; }
         if(!r.ok) throw new Error(r.status);
         const box = await r.json(), code = saved.get(), data = code ? await ArcCoffre.open(box, code) : null;
         if(data) show(data);
