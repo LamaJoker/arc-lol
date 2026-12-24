@@ -6,76 +6,84 @@
 <meta name="robots" content="noindex">
 <meta name="referrer" content="no-referrer">
 <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'unsafe-inline' file:; style-src 'unsafe-inline' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; img-src data: https://ddragon.leagueoflegends.com; connect-src 'self' https://ddragon.leagueoflegends.com; base-uri 'none'; form-action 'none'">
-<title>Arc LoL</title>
-<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='7' fill='%23f2efe6'/%3E%3Cpath d='M6 25 13 17l5 4 8-13' fill='none' stroke='%2314161b' stroke-width='3.5' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E">
+<meta name="theme-color" content="#1c120d">
+<title>Au coin du feu</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='6' fill='%23120b08'/%3E%3Cpath d='M17 3c1 6 8 8 8 16a9 9 0 0 1-18 0c0-4 2-6 4-8 0 3 1 4 2 5 2-3 1-8 4-13z' fill='%23ff8a1f'/%3E%3Cpath d='M16 16c1 3 4 4 4 7a4 4 0 0 1-8 0c0-3 3-4 4-7z' fill='%23ffd88a'/%3E%3C/svg%3E">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Sofia+Sans+Extra+Condensed:wght@700..900&family=Sofia+Sans:wght@400..800&display=swap">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Alegreya+Sans:wght@400;500;700;800&family=Grenze+Gotisch:wght@500..800&display=swap">
 <style>
-/* Le décor vient du jeu : les paliers empilés du Fer au Challenger, et un étendard par joueur planté à la hauteur de son rang. */
+/* Au coin du feu : un mur de briques dans le noir, éclairé seulement par les flammes. La hauteur de chaque flamme est un rang.
+   Ce qui gagne brûle (orange), ce qui perd est en cendre (gris bleu). */
 :root{
-    color-scheme:light;
-    --bg:#dfe9ed; --surface:#fff; --raise:#e6eef1; --line:#c2d0d7; --ink:#10222d; --ink2:#465c69; --ink3:#6a7f8b;
-    --win:#1b5fb4; --loss:#bf2f36; --focus:#10222d; --sun:#ffd257;
-    --s1:#257de0; --s2:#f47230; --s3:#00b894; --s4:#f2a600; --s5:#ee7fac; --s6:#008a17; --s7:#6a4ce2; --s8:#ec4647;
-    --big:"Sofia Sans Extra Condensed","Arial Narrow",sans-serif;
+    color-scheme:dark;
+    --bg:#0e0a08; --surface:#1a120e; --raise:#291c16; --line:#3d2b22; --plate:#0a0706;
+    --ink:#f8ead8; --ink2:#c9ad95; --ink3:#9a7f6b; --coal:#1d0c03;
+    --ember:#ff8a1f; --sun:#ffc457; --win:#ffa03a; --loss:#9db0be; --ash:#434e57; --focus:#ffc457;
+    --s1:#338ced; --s2:#e76624; --s3:#00a888; --s4:#e0a92a; --s5:#ff94c4; --s6:#b5f0a0; --s7:#c4b8ff; --s8:#eb6263;
+    --big:"Grenze Gotisch","Palatino Linotype",serif;
+    --text:"Alegreya Sans","Segoe UI",sans-serif;
 }
 *{box-sizing:border-box}
-html{background:var(--ink)}
-body{margin:0; background:var(--bg); color:var(--ink); font:16px/1.5 "Sofia Sans",system-ui,sans-serif; font-variant-numeric:tabular-nums}
+html{background:var(--plate); scrollbar-color:#5a3a28 var(--plate)}
+body{margin:0; background:var(--bg); color:var(--ink); font:17px/1.5 var(--text); font-variant-numeric:lining-nums tabular-nums}
 a{color:inherit}
 button,select,input{font:inherit; color:inherit}
 img{display:block}
 :focus-visible{outline:3px solid var(--focus); outline-offset:2px}
 .wrap{max-width:1180px; margin:0 auto; padding-left:24px; padding-right:24px}
 section.wrap{padding-top:52px}
-main{padding-bottom:72px; outline:none}
-h1,h2,h3{font-family:var(--big); font-weight:800; line-height:.95; margin:0; letter-spacing:-.005em; text-wrap:balance}
+main{padding-bottom:56px; outline:none}
+h1,h2,h3{font-family:var(--big); font-weight:600; line-height:1; margin:0; letter-spacing:-.005em; text-wrap:balance}
 h2{font-size:clamp(34px,4.4vw,50px)}
 h3{font-size:28px}
 .sub{margin:8px 0 22px; color:var(--ink2); max-width:62ch}
 
-.top{background:var(--ink); color:#fff; display:flex; flex-wrap:wrap; align-items:center; gap:0 28px; padding:0 24px}
+.top{background:linear-gradient(#1c120d,#120c09); border-bottom:1px solid var(--line); color:var(--ink); display:flex; flex-wrap:wrap; align-items:center; gap:0 28px; padding:0 24px}
 .top :focus-visible{outline-color:var(--sun)}
-.brand{font:900 34px/1 var(--big); text-decoration:none; padding:12px 0}
+.brand{font:700 34px/1 var(--big); color:var(--sun); text-decoration:none; padding:12px 0}
 nav{display:flex; overflow-x:auto; scrollbar-width:none; align-self:stretch}
-nav a{display:flex; align-items:center; padding:14px 13px; text-decoration:none; color:#b9c9d1; white-space:nowrap; font-weight:600}
-nav a:hover{color:#fff}
-nav a[aria-current]{background:var(--bg); color:var(--ink)}
+nav a{display:flex; align-items:center; padding:14px 13px; text-decoration:none; color:var(--ink2); white-space:nowrap; font-weight:600}
+nav a:hover{color:var(--ink)}
+nav a[aria-current]{color:var(--sun); box-shadow:inset 0 -3px var(--ember)}
 nav a:focus-visible{outline-offset:-4px}
-nav a[aria-current]:focus-visible{outline-color:var(--ink)}
 .filters{display:flex; flex-wrap:wrap; gap:6px 18px; margin-left:auto; padding:8px 0}
 .filters:empty{display:none}
 .seg{display:flex}
-.seg button{border:0; background:none; min-height:36px; padding:0 9px; color:#b9c9d1; cursor:pointer; font-size:15px}
-.seg button:hover{color:#fff}
-.seg button[aria-pressed=true]{color:#fff; font-weight:700; box-shadow:inset 0 -3px var(--sun)}
-.notice{display:flex; flex-wrap:wrap; align-items:center; gap:6px 18px; margin:0; padding:9px 24px; background:var(--sun); color:var(--ink); font-size:15px}
+.seg button{border:0; background:none; min-height:36px; padding:0 9px; color:var(--ink2); cursor:pointer; font-size:15px}
+.seg button:hover{color:var(--ink)}
+.seg button[aria-pressed=true]{color:var(--ink); font-weight:700; box-shadow:inset 0 -3px var(--sun)}
+.notice{display:flex; flex-wrap:wrap; align-items:center; gap:6px 18px; margin:0; padding:9px 24px; background:#24150c; color:var(--ink); font-size:16px; border-bottom:1px solid var(--line)}
 .notice[hidden]{display:none}
-.btn{background:var(--ink); color:#fff; border:0; border-radius:3px; min-height:44px; padding:0 18px; cursor:pointer; font-weight:700}
-.btn:hover{background:#254254}
+.btn{background:var(--ember); color:var(--coal); border:0; border-radius:3px; min-height:44px; padding:0 18px; cursor:pointer; font-weight:700}
+.btn:hover{background:var(--sun)}
 .notice .btn{min-height:36px; padding:0 14px}
 
-/* l'ascension */
-.stage{position:relative; height:clamp(540px,76vh,780px); overflow:hidden; background:#c4dde6}
-.band{position:absolute; left:0; right:0; color:#fff}
-.band span{position:absolute; left:24px; bottom:.04em; font:900 1em/.86 var(--big); opacity:.92}
-.band.dark{color:var(--ink)}
-.pole{position:absolute; left:0; bottom:0; width:6px; height:100%; margin-left:-3px; background:var(--ink); transform-origin:bottom; will-change:transform}
-.flag{position:absolute; left:0; top:0; text-decoration:none; color:#fff; background:var(--ink); will-change:transform; clip-path:polygon(0 0,100% 0,100% calc(100% - 20px),50% 100%,0 calc(100% - 20px))}
-.flag .art{position:relative; aspect-ratio:1/1.22; overflow:hidden; background:#254254; border-bottom:7px solid var(--c)}
+/* la cheminée */
+.stage{position:relative; height:clamp(560px,78vh,800px); overflow:hidden; background:radial-gradient(90% 60% at 50% 100%,#5a2208,transparent 75%),#120b08}
+.fire{position:absolute; inset:0; width:100%; height:100%; display:block}
+.band{position:absolute; left:0; right:0; border-top:1px solid rgb(255 205 150 / .2)}
+.band:last-child{border-top-color:transparent}
+.band span{position:absolute; left:24px; bottom:.1em; font:700 1em/1 var(--big); color:#ffdcb2; text-shadow:0 1px 0 #000,0 0 14px #000,0 0 4px #000}
+.pole{position:absolute; left:0; bottom:0; width:34px; height:100%; margin-left:-17px; background:linear-gradient(to top,#ffc457,#ff8a1f 30%,#a5330a); transform-origin:bottom; will-change:transform}
+.lit .pole{display:none}
+.flag{position:absolute; left:0; top:0; text-decoration:none; color:var(--ink); background:linear-gradient(#0d0806,#1d100a 80%,#4a1f08); will-change:transform; clip-path:polygon(0 0,100% 0,100% calc(100% - 20px),50% 100%,0 calc(100% - 20px))}
+.flag .art::after{content:""; position:absolute; inset:0; background:linear-gradient(transparent 45%,rgb(255 110 20 / .42)); mix-blend-mode:soft-light}
+.flag .art{position:relative; aspect-ratio:1/1.22; overflow:hidden; background:#24170f; border-bottom:7px solid var(--c)}
 .flag img{width:100%; height:100%; object-fit:cover; object-position:50% 18%; transition:transform .5s cubic-bezier(.2,.8,.2,1)}
-.flag .init{display:grid; place-items:center; height:100%; padding-top:18px; font:900 88px/1 var(--big); color:#7d97a5}
+.flag .init{display:grid; place-items:center; height:100%; padding-top:18px; font:700 88px/1 var(--big); color:var(--loss)}
 .flag:hover img{transform:scale(1.07)}
-.flag:focus-visible{outline-offset:-6px; outline-color:var(--sun)}
-.flag .pos{position:absolute; left:0; top:0; min-width:1.25em; padding:.1em .22em .04em; background:var(--ink); font:900 32px/1 var(--big); text-align:center}
+.flag:focus-visible{outline-color:transparent}
+.flag:focus-visible::after{content:""; position:absolute; inset:0; z-index:2; border:4px solid var(--sun); pointer-events:none}
+.flag:focus-visible .cloth{background:var(--sun); color:var(--coal)}
+.flag:focus-visible .cloth small{color:var(--coal)}
+.flag .pos{position:absolute; left:0; top:0; min-width:1.25em; padding:.1em .22em .04em; background:var(--plate); font:800 32px/1 var(--big); text-align:center}
 .flag .cloth{display:block; padding:9px 6px 27px; text-align:center; line-height:1.15}
-.flag b{display:block; font:900 32px/1 var(--big); overflow:hidden; text-overflow:ellipsis; white-space:nowrap}
+.flag b{display:block; font:700 32px/1 var(--big); overflow:hidden; text-overflow:ellipsis; white-space:nowrap}
 .flag .r{display:block; font-weight:600; font-size:15px; min-height:2.3em}
-.flag .r small{display:block; color:#b9c9d1; font-size:13px; font-weight:400}
-.play{display:flex; align-items:center; gap:14px 20px; background:var(--ink); color:#fff; padding:12px 24px}
+.flag .r small{display:block; color:var(--ink2); font-size:13px; font-weight:400}
+.play{display:flex; align-items:center; gap:14px 20px; background:var(--plate); color:var(--ink); padding:12px 24px}
 .play :focus-visible{outline-color:var(--sun)}
-.play .btn{background:var(--sun); color:var(--ink); min-width:184px}
-.play .btn:hover{background:#ffe08a}
+.play .btn{min-width:184px}
 .play input{flex:1; min-width:80px; height:32px; accent-color:var(--sun)}
 .play output{font:800 26px/1 var(--big); min-width:4.4em; text-align:right}
 
@@ -87,30 +95,30 @@ th{color:var(--ink2); font-weight:500; font-size:14px; text-align:right; padding
 td{padding:12px; text-align:right; border-top:1px solid var(--line); white-space:nowrap}
 th.l,td.l{text-align:left}
 td small,.mut{color:var(--ink2)}
-.rank{font:800 25px/1 var(--big)}
+.rank{font:800 21px/1 var(--text)}
 .up{color:var(--win)}.down{color:var(--loss)}
 .dot{display:inline-block; flex:none; width:12px; height:12px; background:var(--c); clip-path:polygon(0 0,100% 0,100% 65%,50% 100%,0 65%)}
 .who{display:inline-flex; align-items:center; gap:8px; text-decoration:none; font-weight:700; white-space:nowrap}
 a.who:hover{text-decoration:underline; text-underline-offset:3px}
 .form{display:inline-flex; gap:3px; vertical-align:middle}
-.form i{width:22px; height:22px; font:800 13px/22px "Sofia Sans",sans-serif; text-align:center; color:#fff; background:var(--win)}
-.form i.d{background:var(--loss)}
+.form i{width:22px; height:22px; font:800 13px/22px var(--text); text-align:center; color:var(--coal); background:var(--ember)}
+.form i.d{color:var(--ink); background:var(--ash)}
 .wr{display:inline-flex; align-items:center; gap:9px}
 .bar{display:block; width:74px; height:7px; background:var(--raise)}
-.bar b{display:block; height:100%; background:var(--ink)}
+.bar b{display:block; height:100%; background:linear-gradient(90deg,#b8420c,var(--ember))}
 .champ{display:inline-flex; align-items:center; gap:10px; text-align:left}
 .ico{position:relative; flex:none; width:38px; height:38px; overflow:hidden; background:var(--raise); display:inline-grid; place-items:center; font-size:11px; color:var(--ink2)}
 .ico img{position:absolute; inset:0; width:100%; height:100%; object-fit:cover; transform:scale(1.12)}
 .pick{display:flex; flex-wrap:wrap; align-items:center; gap:10px 14px; margin-bottom:20px}
-select{background:var(--surface); border:2px solid var(--ink); border-radius:3px; min-height:46px; padding:0 34px 0 12px; font-weight:700; max-width:100%}
+select{background:var(--raise); border:1px solid var(--ink3); border-radius:3px; min-height:46px; padding:0 34px 0 12px; font-weight:700; max-width:100%}
 
 /* graphique */
 .plot{position:relative; touch-action:pan-y}
 .plot svg{display:block; width:100%; overflow:visible}
-.plot text{fill:var(--ink2); font:13px "Sofia Sans",sans-serif}
+.plot text{fill:var(--ink2); font:13px var(--text)}
 .plot .name{fill:var(--ink); font-weight:700; font-size:15px}
-.tip{position:absolute; top:6px; z-index:2; pointer-events:none; background:var(--ink); color:#fff; padding:10px 13px; font-size:14px; min-width:190px}
-.tip .mut{color:#b9c9d1}
+.tip{border:1px solid var(--line); position:absolute; top:6px; z-index:2; pointer-events:none; background:var(--plate); color:var(--ink); padding:10px 13px; font-size:14px; min-width:190px}
+.tip .mut{color:var(--ink2)}
 .tip div{display:flex; align-items:center; gap:7px}
 .tip span:last-child{margin-left:auto; padding-left:14px}
 .legend{display:flex; flex-wrap:wrap; gap:6px 18px; margin-bottom:14px}
@@ -121,39 +129,41 @@ details{margin-top:14px}
 summary{cursor:pointer; color:var(--ink2)}
 
 /* illustrations */
-.plate{position:absolute; left:0; bottom:0; max-width:calc(100% - 14px); background:var(--ink); color:#fff; padding:12px 30px 11px 18px; clip-path:polygon(0 0,calc(100% - 16px) 0,100% 100%,0 100%); line-height:1.25}
-.plate b{display:block; font:900 30px/1 var(--big)}
-.plate small{color:#c8d5db; font-size:14px}
-.art-tile{position:relative; overflow:hidden; background:#254254}
+.plate{z-index:1; position:absolute; left:0; bottom:0; max-width:calc(100% - 14px); background:var(--plate); color:var(--ink); padding:12px 30px 11px 18px; clip-path:polygon(0 0,calc(100% - 16px) 0,100% 100%,0 100%); line-height:1.25}
+.plate b{display:block; font:700 30px/1 var(--big)}
+.plate small{color:var(--ink2); font-size:14px}
+.art-tile{position:relative; overflow:hidden; background:#24170f}
 .art-tile img{position:absolute; inset:0; width:100%; height:100%; object-fit:cover; object-position:50% 22%}
-.lost img{filter:grayscale(1) contrast(1.05)}
-.banner{position:relative; height:clamp(320px,56vh,540px); overflow:hidden; background:#254254}
+.lost img{filter:grayscale(1) brightness(.72) contrast(1.1)}
+.banner{position:relative; height:clamp(320px,56vh,540px); overflow:hidden; background:#24170f}
 .banner img{width:100%; height:100%; object-fit:cover; object-position:50% 18%; view-transition-name:portrait}
 .banner .plate{padding:20px 64px 18px max(24px,calc((100vw - 1132px)/2)); border-top:9px solid var(--c); clip-path:polygon(0 0,calc(100% - 40px) 0,100% 100%,0 100%)}
-.banner h1{font-size:clamp(60px,10vw,124px); font-weight:900; line-height:.82}
+.banner h1{font-size:clamp(60px,10vw,124px); font-weight:700; line-height:.82}
 .banner p{margin:10px 0 0; font-size:18px}
 .facts{display:grid; grid-template-columns:repeat(auto-fit,minmax(min(100%,190px),1fr)); gap:26px 34px; margin:0}
 .facts dt{color:var(--ink2)}
 .facts dd{margin:0}
-.num{font:900 clamp(50px,6vw,72px)/.9 var(--big)}
+.num{font:700 clamp(50px,6vw,72px)/.9 var(--big)}
 
 /* duos */
-.clash{position:relative; display:block; overflow:hidden; background:var(--ink); color:#fff}
+/* la couture entre les deux images brûle */
+.clash{position:relative; display:block; overflow:hidden; background:linear-gradient(#ffc457,#ff7a14 45%,#c23a06); color:var(--ink)}
+.clash.bad{background:#59656e}
 .clash .side{position:absolute; inset:0; overflow:hidden}
 .clash .side img{position:absolute; top:0; width:64%; height:100%; object-fit:cover; object-position:50% 20%}
 .clash .a{clip-path:polygon(0 0,56% 0,44% 100%,0 100%)}
 .clash .b{clip-path:polygon(calc(56% + 8px) 0,100% 0,100% 100%,calc(44% + 8px) 100%)}
 .clash .a img{left:-4%}.clash .b img{right:-4%}
-.clash .nm{position:absolute; bottom:0; background:var(--ink); padding:9px 16px 8px; font:900 34px/1 var(--big); text-decoration:none; border-top:6px solid var(--c); z-index:1}
+.clash .nm{position:absolute; bottom:0; background:var(--plate); padding:9px 16px 8px; font:700 34px/1 var(--big); text-decoration:none; border-top:6px solid var(--c); z-index:1}
 .clash .nm:hover{text-decoration:underline}
 .clash .a-n{left:0}.clash .b-n{right:0}
-.clash .mid{position:absolute; left:50%; top:50%; transform:translate(-50%,-50%); background:var(--sun); color:var(--ink); padding:14px 26px 12px; text-align:center; clip-path:polygon(9% 0,100% 0,91% 100%,0 100%); z-index:1; white-space:nowrap}
+.clash .mid{position:absolute; left:50%; top:50%; transform:translate(-50%,-50%); background:linear-gradient(#ffc457,#ff8a1f); color:var(--coal); padding:14px 26px 12px; text-align:center; clip-path:polygon(9% 0,100% 0,91% 100%,0 100%); z-index:1; white-space:nowrap}
 .clash .mid .num{font-size:84px}
 .clash.hero{height:clamp(320px,50vh,460px)}
 .clash.small{height:250px}
 .clash.small .mid .num{font-size:52px}
 .clash.small .nm{font-size:27px}
-.clash.bad .mid{background:var(--loss); color:#fff}
+.clash.bad .mid{background:var(--ash); color:var(--ink)}
 .two{display:grid; grid-template-columns:repeat(auto-fit,minmax(min(100%,340px),1fr)); gap:28px}
 .two h3{margin-bottom:10px}
 .matrix{border-collapse:separate; border-spacing:3px; width:auto; min-width:100%}
@@ -161,7 +171,7 @@ summary{cursor:pointer; color:var(--ink2)}
 .matrix td{border:0; text-align:center; padding:9px 8px; min-width:82px; background:var(--raise)}
 .matrix td b{display:block; font:800 27px/1 var(--big)}
 .matrix td small{color:var(--ink)}
-.matrix td.few{color:var(--ink2); background:#f3f7f8}
+.matrix td.few{color:var(--ink2); background:#1f1612}
 .matrix td.few small{color:inherit}
 .matrix td.no{background:none; color:var(--ink3)}
 
@@ -169,7 +179,7 @@ summary{cursor:pointer; color:var(--ink2)}
 .pool{display:grid; grid-template-columns:150px 1.7fr 1fr; gap:6px; margin-bottom:6px; align-items:stretch}
 .pool .art-tile{height:210px}
 .pool .id{background:var(--surface); padding:16px; display:flex; flex-direction:column; justify-content:space-between; border-top:9px solid var(--c)}
-.pool .id a{font:900 36px/1 var(--big); text-decoration:none}
+.pool .id a{font:700 36px/1 var(--big); text-decoration:none}
 .pool .id a:hover{text-decoration:underline}
 .pool .none{display:grid; place-items:center; padding:14px; text-align:center; background:var(--raise); color:var(--ink2)}
 
@@ -183,7 +193,7 @@ summary{cursor:pointer; color:var(--ink2)}
 .duel p span{color:var(--ink2); text-align:center}
 .duel p b{font:700 26px/1 var(--big); min-width:3.4em}
 .duel p b:last-child{text-align:right}
-.duel p b.hi{font-weight:900; font-size:32px}
+.duel p b.hi{font-weight:700; font-size:32px}
 .duel .track{display:flex; gap:4px; height:9px}
 .duel .track i{background:var(--c); transform:scaleX(var(--w)); flex:1}
 .duel .track i:first-child{transform-origin:right}
@@ -192,15 +202,19 @@ summary{cursor:pointer; color:var(--ink2)}
 /* parties */
 .posters{display:grid; grid-template-columns:repeat(3,1fr); gap:6px; margin:0}
 .posters .art-tile{height:270px}
-.posters dt{position:absolute; left:0; top:0; z-index:1; background:var(--ink); color:#fff; padding:7px 14px; font-weight:600}
+.posters dt{position:absolute; left:0; top:0; z-index:1; background:var(--plate); color:var(--ink); padding:7px 14px; font-weight:600}
 .posters dd{margin:0}
 .posters .num{font-size:58px; display:block}
-.game{display:grid; grid-template-columns:150px 1fr; background:color-mix(in oklab,var(--t) 13%,#fff); margin-bottom:5px}
-.game .meta{background:var(--t); color:#fff; padding:12px 16px; font-size:14px; line-height:1.35}
-.game .res{font:900 29px/1 var(--big); margin-bottom:4px}
+.game{display:grid; grid-template-columns:150px 1fr; background:linear-gradient(90deg,var(--wash),var(--surface) 70%); margin-bottom:5px}
+.game.w{--t:var(--ember); --tt:var(--coal); --wash:#4a220b}
+.game.w .meta{background:linear-gradient(100deg,#7a2606,#c4520c); color:var(--ink)}
+.game.d{--t:var(--ash); --tt:var(--ink); --wash:#262b2f}
+.game.c{--t:#5d3b27; --tt:var(--ink); --wash:#332117}
+.game .meta{background:var(--t); color:var(--tt); padding:12px 16px; font-size:14px; line-height:1.35}
+.game .res{font:700 29px/1 var(--big); margin-bottom:4px}
 .players{display:flex; flex-wrap:wrap}
 .players > div{position:relative; display:flex; align-items:center; gap:12px; padding-right:26px; min-width:220px}
-.players .slice{width:66px; height:92px; overflow:hidden; background:#254254; flex:none}
+.players .slice{width:66px; height:92px; overflow:hidden; background:#24170f; flex:none}
 .players .slice img{width:100%; height:100%; object-fit:cover; object-position:50% 14%}
 .players .who{display:flex}
 .players .kda{font:800 25px/1 var(--big)}
@@ -208,16 +222,27 @@ summary{cursor:pointer; color:var(--ink2)}
 .empty{color:var(--ink2); padding:40px 26px; background:var(--surface); text-align:center; margin:0}
 .more{margin-top:14px}
 
-.gate{min-height:78vh; display:grid; place-items:center; padding:24px; background:linear-gradient(to top,#5d5552 0 17%,#90593a 0 34%,#93a5b1 0 51%,#dda632 0 68%,#3a9a94 0 85%,#1e8a57 0)}
+.gate{position:relative; min-height:calc(100svh - 62px); display:grid; place-items:center; padding:24px 24px 18vh; overflow:hidden; background:radial-gradient(90% 60% at 50% 100%,#5a2208,transparent 75%),#120b08}
+.gate .login{position:relative; box-shadow:0 0 0 1px var(--line),0 24px 60px #000}
+.hearth{position:relative; height:230px; overflow:hidden; background:radial-gradient(60% 100% at 50% 100%,#5a2208,transparent 75%)}
+.hearth::after{content:""; position:absolute; inset:0 0 auto; height:120px; background:linear-gradient(var(--bg),transparent)}
+.hearth[hidden]{display:none}
+/* en tête de page : le foyer ouvre la page et se fond dans le noir */
+.hearth:has(+ main){height:190px}
+.hearth:has(+ main)::after{inset:auto 0 0; height:36px; background:linear-gradient(transparent,var(--bg))}
+.hearth:not([hidden]) + main > section.wrap:first-child{padding-top:14px}
+/* lueur du feu sur les illustrations, sauf celles en cendre */
+.art-tile::after,.clash .side::after,.banner::after{content:""; position:absolute; inset:0; pointer-events:none; background:linear-gradient(transparent 35%,rgb(255 110 20 / .5)); mix-blend-mode:soft-light}
+.lost.art-tile::after,.lost .side::after{display:none}
 .login{width:min(400px,100%); background:var(--surface); padding:28px}
 .login label{display:block; font-weight:700; margin-bottom:6px}
-.login input{width:100%; min-height:48px; padding:0 13px; background:#fff; border:2px solid var(--ink); border-radius:3px}
+.login input{width:100%; min-height:48px; padding:0 13px; background:var(--plate); border:1px solid var(--ink3); border-radius:3px}
 .login .btn{width:100%; margin-top:12px; min-height:48px}
 .login .btn:disabled{opacity:.6; cursor:default}
 .err{color:var(--loss); min-height:1.5em; margin:8px 0 0}
-.foot{background:var(--ink); color:#b9c9d1; font-size:14px; padding:26px 24px 34px}
+.foot{background:var(--plate); color:var(--ink2); font-size:14px; padding:26px 24px 34px}
 .foot p{margin:0 0 12px; max-width:110ch}
-.foot button{background:none; border:0; padding:6px 0; color:#fff; text-decoration:underline; cursor:pointer}
+.foot button{background:none; border:0; padding:6px 0; color:var(--ink); text-decoration:underline; cursor:pointer}
 .foot :focus-visible{outline-color:var(--sun)}
 
 @media (prefers-reduced-motion:no-preference){
@@ -286,7 +311,6 @@ summary{cursor:pointer; color:var(--ink2)}
 .axis button[aria-pressed=true]{color:var(--ink); box-shadow:inset 0 -3px var(--ink)}
 .plot .name{paint-order:stroke; stroke:var(--surface); stroke-width:4px; stroke-linejoin:round}
 .climb{margin-bottom:26px}
-.climb .num{font-size:44px}
 h3.after{margin-top:34px}
 .lp{font-size:15px; margin-right:8px}
 .lp small{font-weight:400}
@@ -295,29 +319,68 @@ h3.after{margin-top:34px}
 .lpbars .v{position:relative; display:block; width:100%; height:216px; background:linear-gradient(var(--line),var(--line)) 0 50%/100% 1px no-repeat}
 .lpbars i{position:absolute; left:3px; right:3px; height:var(--h)}
 .lpbars b{position:absolute; left:0; right:0; text-align:center; font:800 18px/1 var(--big)}
-.lpbars .w i{bottom:50%; background:var(--win); transform-origin:bottom}
+.lpbars .w i{bottom:50%; background:linear-gradient(to top,#b8420c,var(--ember) 55%,var(--sun)); transform-origin:bottom}
 .lpbars .w b{bottom:calc(50% + var(--h) + 5px); color:var(--win)}
-.lpbars .d i{top:50%; background:var(--loss); transform-origin:top}
+.lpbars .d i{top:50%; background:linear-gradient(#77858f,var(--ash)); transform-origin:top}
 .lpbars .d b{top:calc(50% + var(--h) + 5px); color:var(--loss)}
 .lpbars .ico{width:32px; height:32px}
 @media (prefers-reduced-motion:no-preference){
     .lpbars i{animation:rise .5s cubic-bezier(.2,.8,.2,1) both}
     @keyframes rise{from{transform:scaleY(0)}}
 }
+.feed{display:grid; grid-template-columns:repeat(auto-fill,minmax(min(100%,520px),1fr)); gap:6px}
+.feed .game{margin:0}
+.feed .players > div{min-width:200px; padding-right:12px}
+.duel .track i.lose{opacity:.3}
+h1 + .pick{margin-top:16px}
+.clash .nm:focus-visible,.seg button:focus-visible{outline-offset:-4px}
+/* les chiffres à comparer restent dans la police de texte, plus nette que la gothique */
+.matrix td b,.duel p b,.players .kda,.lpbars b,.play output,.num.txt{font-family:var(--text); font-weight:800}
+.matrix td b{font-size:22px}
+.duel p b,.duel p b.hi{font-size:25px}
+.duel p b.hi{color:var(--sun)}
+.players .kda{font-size:20px}
+.lpbars b{font-size:14px}
+.play output{font-size:21px}
+.climb .num.txt{font-size:34px; line-height:1.25}
+.num,.rank,.form i,.flag .pos,.matrix td b,.duel p b,.players .kda,.lpbars b,.play output,.plot text{font-variant-numeric:lining-nums tabular-nums}
+@media (max-width:860px){
+    .band span{left:6px; font-family:var(--text)}
+    .flag .pos{font-size:16px}
+    .flag .cloth{padding:6px 2px 24px}
+    .flag b{overflow:visible; text-overflow:clip}
+    .flag .r,.flag .r small{font-size:12px; line-height:1.1}
+    .flag .art{border-bottom-width:4px}
+}
+@media (max-width:640px){
+    .hearth:has(+ main){height:150px}
+    .facts{grid-template-columns:1fr 1fr; gap:22px 16px}
+    .clash .side img{object-position:50% 12%}
+    .game .meta,.game.w .meta{background:none; color:var(--ink); border-left:6px solid var(--t)}
+    /* tableaux : le nom reste en place, une lueur au bord signale la suite */
+    .scroll:has(table){padding-left:0; background:linear-gradient(270deg,var(--surface) 30%,transparent) 100% 0/40px 100% no-repeat local,linear-gradient(270deg,rgb(255 138 31 / .45),transparent) 100% 0/16px 100% no-repeat scroll,var(--surface)}
+    .scroll tr > :first-child{position:sticky; left:0; z-index:1; background:var(--surface)}
+    .scroll .bar,.ranking tr > :nth-child(4){display:none}
+    .matrix td{min-width:58px; padding:8px 4px}
+    .matrix td b{font-size:18px}
+}
 </style>
 </head>
 <body>
-<header class="top"><a class="brand" href="#classement">Arc LoL</a><nav aria-label="Pages" id="nav"></nav><div class="filters" id="filters"></div></header>
+<header class="top"><a class="brand" href="#classement">Au coin du feu</a><nav aria-label="Pages" id="nav"></nav><div class="filters" id="filters"></div></header>
 <p class="notice" id="notice" role="status" hidden></p>
+<div class="hearth" id="hearth" aria-hidden="true" hidden></div>
 <main id="main" tabindex="-1"></main>
 <footer class="foot">
     <p id="when"></p>
+    <p><button id="hold"></button></p>
     <p id="out" hidden><button id="forget">Oublier le code sur cet appareil</button></p>
     <p>Arc LoL isn't endorsed by Riot Games and doesn't reflect the views or opinions of Riot Games or anyone officially involved in producing or managing Riot Games properties. Riot Games, and all associated properties are trademarks or registered trademarks of Riot Games, Inc.</p>
 </footer>
 <script src="stats.js"></script>
 <script src="coffre.js"></script>
 <script src="demo.js"></script>
+<script src="feu.js"></script>
 <script>
 'use strict';
 const S = window.ArcStats, $ = s => document.querySelector(s);
@@ -376,13 +439,13 @@ function drawChart(box){
     if(hi - lo < 300) hi = lo + 300;
     const X = t => m.l + (t - x0) / (x1 - x0) * (W - m.l - m.r), Y = v => H - m.b - (v - lo) / (hi - lo) * (H - m.t - m.b);
     let g = '';
-    for(let i = 0; i < 8; i++){ const a = Math.max(lo, i * 400), b = i === 7 ? hi : Math.min(hi, (i + 1) * 400); if(b > a) g += `<rect x="${m.l}" y="${Y(b)}" width="${W - m.l - m.r}" height="${Y(a) - Y(b)}" fill="${TIER_COLOR[i]}" opacity=".16"/>`; }
+    for(let i = 0; i < 8; i++){ const a = Math.max(lo, i * 400), b = i === 7 ? hi : Math.min(hi, (i + 1) * 400); if(b > a) g += `<rect x="${m.l}" y="${Y(b)}" width="${W - m.l - m.r}" height="${Y(a) - Y(b)}" fill="${TIER_COLOR[i]}" opacity=".2"/>`; }
     // un trait par palier ; par division si l'écart affiché est petit
     const fine = hi - lo <= 900;
     for(let v = lo; v <= Math.min(hi, S.APEX); v += 100){
         const tier = v % 400 === 0;
         if(!tier && !fine) continue;
-        g += `<line x1="${m.l}" x2="${W - m.r}" y1="${Y(v)}" y2="${Y(v)}" stroke="var(--line)" stroke-width="${tier ? 1.5 : 1}"/>`;
+        g += `<line x1="${m.l}" x2="${W - m.r}" y1="${Y(v)}" y2="${Y(v)}" stroke="rgb(255 220 178 / ${tier ? .45 : .28})" stroke-width="1"/>`;
     }
     for(let i = 0; i <= 7; i++){
         if(fine) break;
@@ -399,7 +462,7 @@ function drawChart(box){
         l.y = p[p.length - 1][1];
         if(solo){
             const top = l.pts.reduce((b, o) => o.v > b.v ? o : b), last = X(top.x) > W - 190;
-            if(l.pts.length > 1 && top.v > l.pts[l.pts.length - 1].v) g += `<circle cx="${X(top.x)}" cy="${Y(top.v)}" r="5" fill="var(--sun)" stroke="var(--ink)" stroke-width="2"/><text class="name" x="${X(top.x) + (last ? -10 : 10)}" y="${Y(top.v) - 11}" text-anchor="${last ? 'end' : 'start'}">${S.rankLabel(top)}, ${top.lp} LP</text>`;
+            if(l.pts.length > 1 && top.v > l.pts[l.pts.length - 1].v) g += `<circle cx="${X(top.x)}" cy="${Y(top.v)}" r="5" fill="var(--sun)" stroke="var(--surface)" stroke-width="2"/><text class="name" x="${X(top.x) + (last ? -10 : 10)}" y="${Y(top.v) - 11}" text-anchor="${last ? 'end' : 'start'}">${S.rankLabel(top)}, ${top.lp} LP</text>`;
         }
     }
     // noms au bout des lignes, écartés s'ils se chevauchent
@@ -427,7 +490,6 @@ function drawChart(box){
 
 /* ---------- l'ascension : un étendard par joueur, planté à la hauteur de son rang ---------- */
 const TIER_COLOR = ['#5d5552', '#90593a', '#93a5b1', '#dda632', '#3a9a94', '#1e8a57', '#4d72c6', '#8c4fae'];
-const DARK_TEXT = [2, 3];
 const still = matchMedia('(prefers-reduced-motion:reduce)');
 const art = (c, kind = 'splash') => `<img alt="" src="https://ddragon.leagueoflegends.com/cdn/img/champion/${kind}/${encodeURIComponent(c)}_0.jpg">`;
 const clock = { f:1, playing:false, frame:0, last:0, alt:new Map() };   // f : avancement dans la saison, alt : hauteur affichée de chacun
@@ -442,16 +504,25 @@ function startStage(){
     const x0 = Math.max(D.season.start, since()), x1 = Math.max(x0 + 1, D.updatedAt), W = box.clientWidth, H = box.clientHeight, n = D.players.length;
     const list = D.players.map(p => ({ id:p.id, pts:S.rankHistory(D, p.id, rankQ(), since()), flag:box.querySelector(`[data-flag="${CSS.escape(p.id)}"]`), pole:box.querySelector(`[data-pole="${CSS.escape(p.id)}"]`) }));
     // les étendards laissent la place aux noms des paliers, à gauche, quand l'écran est assez large
-    const left = W > 860 ? 210 : 10, cell = Math.min(230, (W - left - 10) / n), fw = Math.min(158, cell - (W > 860 ? 24 : 7)), x = i => left + (W - left - 10 - cell * n) / 2 + cell * (i + .5);
-    list.forEach(l => { l.flag.style.width = fw + 'px'; });
+    const left = W > 860 ? 210 : 66, cell = Math.min(230, (W - left - 4) / n), fw = Math.min(158, cell - (W > 860 ? 24 : 4)), x = i => left + (W - left - 4 - cell * n) / 2 + cell * (i + .5);
+    stageH = H;
+    // le prénom rétrécit s'il est plus large que son étendard, pour rester entier
+    list.forEach(l => {
+        l.flag.style.width = fw + 'px';
+        const b = l.flag.querySelector('b'); b.style.fontSize = '';
+        const k = (fw - 4) / b.scrollWidth; if(k < 1) b.style.fontSize = Math.max(12, Math.floor(parseFloat(getComputedStyle(b).fontSize) * k)) + 'px';
+    });
     const fh = Math.max(...list.map(l => l.flag.offsetHeight)), ground = 14, top = Math.max(500, ...list.flatMap(l => l.pts.map(o => o.v))), scale = (H - ground - fh - 18) / top;
     let bands = '';
     for(let i = 0; i < 8; i++){
         const y = i ? ground + i * 400 * scale : 0, h = Math.min(H, ground + (i + 1) * 400 * scale) - y; if(h <= 0) break;
-        bands += `<div class="band ${DARK_TEXT.includes(i) ? 'dark' : ''}" style="bottom:${y}px;height:${h + 1}px;background:${TIER_COLOR[i]};font-size:${Math.min(W > 860 ? 82 : 48, (i ? h : h - ground) * .8)}px">${h > 24 ? `<span>${S.TIER_FR[i]}</span>` : ''}</div>`;
+        bands += `<div class="band" style="bottom:${y}px;height:${h}px;font-size:${Math.min(W > 860 ? 46 : 14, (i ? h : h - ground) * .72)}px">${h > 18 ? `<span>${S.TIER_FR[i]}</span>` : ''}</div>`;
     }
     box.querySelector('.bands').innerHTML = bands;
-    const btn = $('#play'), scrub = $('#scrub'), out = $('#date');
+    // chaque flamme monte jusque sous l'étendard de son joueur
+    ArcFeu.mount(box, { width:() => fw * .92, columns:() => list.map((l, i) => ({ x:x(i), h:ground + (l.v || 0) * scale + 24 })) });
+    const btn = $('#play'); btn.hidden = still.matches;
+    const scrub = $('#scrub'), out = $('#date');
     const label = () => { const t = clock.playing ? 'Pause' : clock.f < 1 ? 'Continuer' : 'Rejouer la saison'; if(btn.textContent !== t) btn.textContent = t; };
     function paint(now){
         const dt = Math.min(250, now - clock.last || 16); clock.last = now;
@@ -472,7 +543,7 @@ function startStage(){
             if(key !== l.key){ l.key = key; l.flag.querySelector('.pos').textContent = l.now ? order.indexOf(l) + 1 : '–'; l.flag.querySelector('.r').innerHTML = l.now ? `${S.rankLabel(l.now)}<small>${l.now.lp} LP</small>` : 'Non classé'; }
         });
         const d = day(t); if(out.textContent !== d){ out.textContent = d; scrub.setAttribute('aria-valuetext', d); }
-        scrub.value = clock.f * 1000; label();
+        scrub.value = clock.f * 1000; label(); ArcFeu.redraw();
         if(clock.playing || moving) clock.frame = requestAnimationFrame(paint);
     }
     const run = () => { cancelAnimationFrame(clock.frame); clock.last = performance.now(); clock.frame = requestAnimationFrame(paint); };
@@ -488,14 +559,15 @@ function pageClassement(){
     const list = D.players.map(p => { const h = S.rankHistory(D, p.id, q), last = h[h.length - 1] || null, old = S.rankHistory(D, p.id, q, D.updatedAt - 7 * 864e5)[0]; return { ...S.player(G, p.id), last, peak:S.climb(D, p.id, q).peak, gain:last ? last.v - old.v : null }; })
         .sort((a, b) => (b.last?.v ?? -1) - (a.last?.v ?? -1));
     return `<h1 class="sr">Classement</h1>${stageHTML(G)}
-    <section class="wrap"><h2>Où en est chacun</h2><p class="sub">Trié par rang ${QUEUES[q]} actuel. Les parties comptées suivent les filtres du haut.</p><div class="card scroll"><table><thead><tr><th class="l">Joueur</th><th class="l">Rang</th><th>Sur 7 jours</th><th class="l">Meilleur rang</th><th>Parties</th><th>Winrate</th><th>KDA</th><th class="l">5 dernières</th></tr></thead><tbody>
+    <section class="wrap"><h2>Où en est chacun</h2><p class="sub">Trié par rang ${QUEUES[q]} actuel. Les parties comptées suivent les filtres du haut.</p><div class="card scroll"><table class="ranking"><thead><tr><th class="l">Joueur</th><th class="l">Rang</th><th>Sur 7 jours</th><th class="l">Meilleur rang</th><th>Parties</th><th>Winrate</th><th>KDA</th><th class="l">5 dernières</th></tr></thead><tbody>
     ${list.map(x => `<tr><td class="l">${who(x.p)}</td><td class="l"><span class="rank">${S.rankLabel(x.last)}</span> ${x.last ? `<small>${x.last.lp} LP</small>` : ''}</td><td class="${x.gain > 0 ? 'up' : x.gain < 0 ? 'down' : ''}">${x.gain == null ? '–' : signed(x.gain) + ' LP'}</td><td class="l">${x.peak ? `${S.rankLabel(x.peak)} <small>${x.peak.lp} LP</small>` : '–'}</td><td>${num(x.n)}</td><td>${wr(x)}</td><td>${num(x.kda, 2)}</td><td class="l">${x.n ? form(x.form) : '–'}</td></tr>`).join('')}</tbody></table></div></section>
     <section class="wrap"><h2>La course ${q === 'flex' ? 'en Flex' : 'en Solo/Duo'}</h2><p class="sub">Survole ou touche le graphique pour lire les rangs. Par nombre de parties, tu vois qui monte le plus vite à efforts égaux.</p>${chartHTML(D.players)}</section>`;
 }
 function clash(d, G, cls){
     const fav = (me, other) => { const m = {}; for(const g of G){ const a = g.ps.find(x => x.p === me), b = g.ps.find(x => x.p === other); if(a && b && a.team === b.team) m[a.champ] = (m[a.champ] || 0) + 1; } return Object.keys(m).sort((x, y) => m[y] - m[x])[0]; };
     const name = (id, c) => `<a class="nm ${c}" href="#joueur/${encodeURIComponent(id)}" style="--c:${color.get(id)}">${esc(byId.get(id).name)}</a>`;
-    return `<div class="clash ${cls}"><div class="side a">${art(fav(d.a, d.b))}</div><div class="side b">${art(fav(d.b, d.a))}</div>${name(d.a, 'a-n')}${name(d.b, 'b-n')}<div class="mid"><div class="num">${pct(d.wr)}</div>${d.w} V, ${d.l} D</div></div>`;
+    const kind = innerWidth <= 640 ? 'loading' : 'splash';   // portrait sur téléphone, pour garder les visages
+    return `<div class="clash ${cls}"><div class="side a">${art(fav(d.a, d.b), kind)}</div><div class="side b">${art(fav(d.b, d.a), kind)}</div>${name(d.a, 'a-n')}${name(d.b, 'b-n')}<div class="mid"><div class="num">${pct(d.wr)}</div>${d.w} V, ${d.l} D</div></div>`;
 }
 function pageDuos(){
     const G = current(), all = S.duos(G);
@@ -508,11 +580,11 @@ function pageDuos(){
         if(d.n < S.MIN) return `<td class="few"><b>${pct(d.wr)}</b><small>${games(d.n)}</small></td>`;
         // plus on s'éloigne de 50 %, plus la couleur est marquée ; le chiffre est toujours écrit
         const s = Math.min(1, Math.abs(d.wr - .5) / .25) * 48;
-        return `<td style="background:color-mix(in oklab, ${d.wr >= .5 ? 'var(--win)' : 'var(--loss)'} ${s.toFixed()}%, #eef3f5)"><b>${pct(d.wr)}</b><small>${games(d.n)}</small></td>`;
+        return `<td style="background:color-mix(in oklab, ${d.wr >= .5 ? 'var(--ember)' : '#7f94a4'} ${s.toFixed()}%, #241a15)"><b>${pct(d.wr)}</b><small>${games(d.n)}</small></td>`;
     };
     return `<section class="wrap"><h1 class="h2">Le meilleur duo</h1><p class="sub">${best ? `${games(best.n)} ensemble${best === most ? ', et c\'est aussi le duo le plus joué' : ''}. Il en faut au moins ${S.MIN} pour entrer dans la course.` : `Il faut au moins ${S.MIN} parties ensemble. En attendant, voici le duo le plus joué.`}</p>${clash(best || most, G, 'hero')}</section>
     ${best && (worst || most !== best) ? `<section class="wrap two">${worst ? `<div><h3>À éviter</h3>${clash(worst, G, 'small bad lost')}</div>` : ''}${most !== best ? `<div><h3>Les inséparables, ${games(most.n)}</h3>${clash(most, G, 'small')}</div>` : ''}</section>` : ''}
-    <section class="wrap"><h2>Qui gagne avec qui</h2><p class="sub">Bleu au-dessus de 50 %, rouge en dessous. Sans couleur : moins de ${S.MIN} parties, trop peu pour conclure.${ui.q !== 'solo' ? ' En Flex, une équipe de trois compte pour chacune de ses paires.' : ''}</p>
+    <section class="wrap"><h2>Qui gagne avec qui</h2><p class="sub">Braise au-dessus de 50 %, cendre en dessous. Sans couleur : moins de ${S.MIN} parties, trop peu pour conclure.${ui.q !== 'solo' ? ' En Flex, une équipe de trois compte pour chacune de ses paires.' : ''}</p>
     <div class="card scroll"><table class="matrix"><thead><tr><td class="no"></td>${D.players.map(p => `<th scope="col" style="text-align:center">${esc(p.name)}</th>`).join('')}</tr></thead><tbody>${D.players.map(p => `<tr><th scope="row" class="l">${who(p.id)}</th>${D.players.map(o => cell(p.id, o.id)).join('')}</tr>`).join('')}</tbody></table></div></section>
     <section class="wrap"><h2>Mieux seul ou accompagné ?</h2><p class="sub">Winrate de chacun sans le groupe, puis avec au moins un ami dans son équipe.</p><div class="card scroll"><table><thead><tr><th class="l">Joueur</th><th>Seul</th><th>Avec un ami</th><th>Écart</th></tr></thead><tbody>
     ${D.players.map(p => { const s = S.player(G, p.id), ok = s.alone.n >= S.MIN && s.together.n >= S.MIN, d = ok ? Math.round(s.together.wr * 100) - Math.round(s.alone.wr * 100) : 0; return `<tr><td class="l">${who(p.id)}</td><td>${wr(s.alone)} <small>${games(s.alone.n)}</small></td><td>${wr(s.together)} <small>${games(s.together.n)}</small></td><td class="${d > 0 ? 'up' : d < 0 ? 'down' : ''}">${ok ? signed(d) + ' pts' : '<small>trop peu de parties</small>'}</td></tr>`; }).join('')}</tbody></table></div></section>`;
@@ -529,11 +601,11 @@ function pageComparer(){
     const G = current(), a = S.player(G, ui.a), b = S.player(G, ui.b), last = id => S.rankHistory(D, id, rankQ()).pop() || null, ra = last(ui.a), rb = last(ui.b);
     const row = (label, x, y, f, o = {}) => {
         const c = o.neutral || x == null || y == null || f(x) === f(y) ? 0 : (x > y) !== !!o.low ? 1 : -1, m = Math.max(x || 0, y || 0) || 1, w = v => Math.max(.02, (v || 0) / m).toFixed(3);
-        return `<div class="duel"><p><b class="${c > 0 ? 'hi' : ''}">${f(x)}</b><span>${label}${c ? `<span class="sr"> : avantage ${esc(byId.get(c > 0 ? ui.a : ui.b).name)}</span>` : ''}</span><b class="${c < 0 ? 'hi' : ''}">${f(y)}</b></p><div class="track" aria-hidden="true"><i style="--c:${color.get(ui.a)};--w:${w(x)}"></i><i style="--c:${color.get(ui.b)};--w:${w(y)}"></i></div></div>`;
+        return `<div class="duel"><p><b class="${c > 0 ? 'hi' : ''}">${f(x)}</b><span>${label}${c ? `<span class="sr"> : avantage ${esc(byId.get(c > 0 ? ui.a : ui.b).name)}</span>` : ''}</span><b class="${c < 0 ? 'hi' : ''}">${f(y)}</b></p><div class="track" aria-hidden="true"><i class="${c < 0 ? 'lose' : ''}" style="--c:${color.get(ui.a)};--w:${w(x)}"></i><i class="${c > 0 ? 'lose' : ''}" style="--c:${color.get(ui.b)};--w:${w(y)}"></i></div></div>`;
     };
     const d = S.duos(G).find(d => [d.a, d.b].includes(ui.a) && [d.a, d.b].includes(ui.b));
     const side = (s, r) => `<div class="art-tile">${s.champs[0] ? art(s.champs[0].key, 'loading') : ''}<div class="plate" style="--c:${color.get(s.p)}"><b>${esc(byId.get(s.p).name)}</b>${S.rankLabel(r)}${r ? `<br><small>${r.lp} LP</small>` : ''}</div></div>`;
-    return `<section class="wrap"><h1 class="sr">Face à face</h1><div class="pick"><select id="selA" aria-label="Premier joueur">${options(ui.a)}</select><span class="rank">contre</span><select id="selB" aria-label="Second joueur">${options(ui.b)}</select></div>
+    return `<section class="wrap"><h1 class="h2">Face à face</h1><div class="pick"><select id="selA" aria-label="Premier joueur">${options(ui.a)}</select><span class="rank">contre</span><select id="selB" aria-label="Second joueur">${options(ui.b)}</select></div>
     ${ui.a === ui.b ? empty('Choisis deux joueurs différents.') : `<div class="versus">${side(a, ra)}<div class="rows">
     ${row('Parties', a.n, b.n, n => num(n), { neutral:true })}${row('Winrate', a.wr, b.wr, pct)}${row('KDA', a.kda, b.kda, n => num(n, 2))}${row('Participation aux éliminations', a.kp, b.kp, pct)}${row('Morts par partie, le moins gagne', a.deaths, b.deaths, n => num(n, 1), { low:true })}${row('CS par minute', a.csMin, b.csMin, n => num(n, 1))}${row('Dégâts par minute', a.dmgMin, b.dmgMin, n => num(n))}${row('Vision par minute', a.visMin, b.visMin, n => num(n, 2))}
     </div>${side(b, rb)}</div>
@@ -553,10 +625,10 @@ function lpBars(id){
 }
 const gameHTML = g => {
     const clash = new Set(g.ps.map(p => p.team)).size > 1, w = g.ps[0].win;
-    return `<article class="game" style="--t:${clash ? 'var(--ink)' : w ? 'var(--win)' : 'var(--loss)'}"><div class="meta"><div class="res">${clash ? 'Face à face' : w ? 'Victoire' : 'Défaite'}</div><div>${QUEUES[g.q]}, ${Math.round(g.dur / 60)} min</div><div>${day(g.t)}, ${hour(g.t)}</div></div>
+    return `<article class="game ${clash ? 'c' : w ? 'w' : 'd'}"><div class="meta"><div class="res">${clash ? 'Face à face' : w ? 'Victoire' : 'Défaite'}</div><div>${QUEUES[g.q]}, ${Math.round(g.dur / 60)} min</div><div>${day(g.t)}, ${hour(g.t)}</div></div>
     <div class="players">${g.ps.map(p => `<div><div class="slice">${art(p.champ, 'loading').replace('<img', '<img loading="lazy"')}</div><div>${who(p.p)}<div class="kda">${p.k} / ${p.d} / ${p.a}</div>${lpTag(lpOf(g, p.p))}<small>${esc(champName(p.champ))}${clash ? p.win ? ', gagné' : ', perdu' : ''}</small></div></div>`).join('')}</div></article>`;
 };
-const feed = G => G.slice(0, ui.shown).map(gameHTML).join('') + (G.length > ui.shown ? `<button class="btn more" data-more>Afficher 15 parties de plus</button>` : '');
+const feed = G => `<div class="feed">${G.slice(0, ui.shown).map(gameHTML).join('')}</div>` + (G.length > ui.shown ? `<button class="btn more" data-more>Afficher 15 parties de plus</button>` : '');
 function pageParties(){
     const G = current(); if(!G.length) return `<section class="wrap">${empty('Aucune partie avec ces filtres.')}</section>`;
     const r = S.records(G, D.players), fav = id => S.champions(G, id)[0].key;
@@ -569,10 +641,10 @@ function pageParties(){
 }
 function pageJoueur(id){
     const G = current(), s = S.player(G, id), p = byId.get(id), last = S.rankHistory(D, id, rankQ()).pop() || null, mates = S.duos(G).filter(d => d.a === id || d.b === id);
-    const fact = (t, v, d) => `<div><dt>${t}</dt><dd><div class="num">${v}</div>${d}</dd></div>`;
+    const fact = (t, v, d, cls = '') => `<div><dt>${t}</dt><dd><div class="num ${cls}">${v}</div>${d}</dd></div>`;
     const climbFacts = () => {
         const c = S.climb(D, id, rankQ(), since()); if(!c.first) return '';
-        return `<dl class="facts climb">${fact('Progression', signed(c.gain), `LP depuis ${S.rankLabel(c.first)}, ${c.first.lp} LP`)}${fact('Meilleur rang de la saison', S.rankLabel(c.peak), `${c.peak.lp} LP, le ${day(c.peak.t)}`)}${c.onWin != null ? fact('Par victoire', signed(Math.round(c.onWin)), 'LP en moyenne') : ''}${c.onLoss != null ? fact('Par défaite', signed(Math.round(c.onLoss)), 'LP en moyenne') : ''}</dl>`;
+        return `<dl class="facts climb">${fact('Progression', signed(c.gain), `LP depuis ${S.rankLabel(c.first)}, ${c.first.lp} LP`, 'txt')}${fact('Meilleur rang', S.rankLabel(c.peak), `${c.peak.lp} LP, le ${day(c.peak.t)}`, 'txt')}${c.onWin != null ? fact('Par victoire', signed(Math.round(c.onWin)), 'LP en moyenne', 'txt') : ''}${c.onLoss != null ? fact('Par défaite', signed(Math.round(c.onLoss)), 'LP en moyenne', 'txt') : ''}</dl>`;
     };
     return `<div class="banner">${s.champs[0] ? art(s.champs[0].key) : ''}<div class="plate" style="--c:${color.get(id)}"><h1>${esc(p.name)}</h1><p>${S.rankLabel(last)}${last ? `, ${last.lp} LP` : ''} en ${QUEUES[rankQ()]}<br><small>${esc(p.riotId)}</small></p></div></div>
     ${!s.n ? `<section class="wrap">${empty('Aucune partie avec ces filtres.')}</section>` : `<section class="wrap"><dl class="facts">${fact('Winrate', pct(s.wr), `${s.w} V, ${s.l} D`)}${fact('KDA', num(s.kda, 2), `${num(s.k / s.n, 1)} / ${num(s.d / s.n, 1)} / ${num(s.a / s.n, 1)} par partie`)}${fact(s.streak > 0 ? 'Victoires d\'affilée' : 'Défaites d\'affilée', Math.abs(s.streak), 'Série en cours')}${fact('Rôle principal', ROLES[s.roles[0].key] || '–', `${games(s.roles[0].n)} sur ${s.n}`)}</dl></section>
@@ -598,10 +670,13 @@ function render(){
     $('#filters').innerHTML = seg('File', 'q', QUEUES, ui.q) + `<div class="seg" role="group" aria-label="Période">${[0, 14, 7].map(k => `<button data-days="${k}" aria-pressed="${k === ui.days}">${PERIODS[k]}</button>`).join('')}</div>`;
     const tab = $('#nav [aria-current]'); if(tab) $('#nav').scrollLeft = tab.offsetLeft - 40;
     $('#main').innerHTML = id ? pageJoueur(id) : PAGES[r]();
-    document.title = (id ? byId.get(id).name : TABS[r]) + ', Arc LoL';
+    document.title = (id ? byId.get(id).name : TABS[r]) + ', Au coin du feu';
     document.querySelectorAll('.plot').forEach(drawChart);
     document.querySelectorAll('.lpbars').forEach(l => { l.parentElement.scrollLeft = 1e5; });   // les plus récentes d'abord visibles
-    startStage();
+    // le foyer : la scène au classement, en tête des autres pages, au pied des pages joueur (qui ont déjà leur bannière)
+    const home = !!$('.stage'), fire = $('#hearth'), main = $('#main'); fire.hidden = home;
+    if(id && fire.previousElementSibling !== main) main.after(fire); else if(!id && fire.nextElementSibling !== main) main.before(fire);
+    if(home) startStage(); else ArcFeu.hearth(fire, id ? .62 : .8);
 }
 // garde le focus clavier sur le bouton qui vient d'être utilisé
 function refresh(sel){ const y = scrollY; render(); scrollTo(0, y); if(sel) document.querySelector(sel)?.focus({ preventScroll:true }); }
@@ -621,8 +696,13 @@ document.addEventListener('click', e => {
 });
 document.addEventListener('change', e => { const k = { champSel:'champ', selA:'a', selB:'b' }[e.target.id]; if(k){ ui[k] = e.target.value; refresh('#' + e.target.id); } });
 document.addEventListener('error', e => { if(e.target.tagName === 'IMG') e.target.remove(); }, true);
-let width = innerWidth, timer;
-addEventListener('resize', () => { if(innerWidth === width) return; width = innerWidth; clearTimeout(timer); timer = setTimeout(() => { document.querySelectorAll('.plot').forEach(drawChart); startStage(); }, 120); });
+let width = innerWidth, stageH = 0, timer;
+addEventListener('resize', () => { clearTimeout(timer); timer = setTimeout(() => {
+    const box = $('.stage'), wide = innerWidth !== width; width = innerWidth;
+    if(wide) document.querySelectorAll('.plot').forEach(drawChart);
+    if(box && (wide || box.clientHeight !== stageH)) startStage();
+}, 120); });
+document.fonts?.ready.then(() => { if($('.stage')) startStage(); });   // la largeur des prénoms dépend de la police
 
 /* ---------- chargement ---------- */
 const CODE = 'arcLol_code';
@@ -647,7 +727,8 @@ function show(data, again){
     refresh();
 }
 function login(box, error = ''){
-    $('#main').innerHTML = `<div class="gate"><form class="login"><h2>Accès réservé au groupe</h2><p class="sub">Demande le code à la personne qui t'a envoyé le lien.</p><label for="code">Code d'accès</label><input id="code" type="password" autocomplete="current-password" required aria-describedby="err"><button class="btn">Ouvrir</button><p class="err" id="err" role="alert">${error}</p></form></div>`;
+    $('#main').innerHTML = `<div class="gate"><form class="login"><h2>Viens au coin du feu</h2><p class="sub">Réservé à ACDF. Demande le code à la personne qui t'a envoyé le lien.</p><label for="code">Code d'accès</label><input id="code" type="password" autocomplete="current-password" required aria-describedby="err"><button class="btn">Ouvrir</button><p class="err" id="err" role="alert">${error}</p></form></div>`;
+    $('#hearth').hidden = true; ArcFeu.hearth($('.gate'), .5);
     $('#main form').onsubmit = async e => {
         e.preventDefault();
         const code = $('#code').value, b = $('#main form button'); b.disabled = true; b.textContent = 'Ouverture…'; $('#err').textContent = '';
@@ -668,6 +749,8 @@ async function load(quiet){
         else if(!quiet) login(box, code ? 'Le code a changé : demande le nouveau.' : '');
     } catch { if(!quiet) $('#main').innerHTML = empty('Impossible de charger les données. Vérifie ta connexion, puis recharge la page.'); }
 }
+const hold = () => { $('#hold').textContent = ArcFeu.held ? 'Rallumer le feu' : 'Figer le feu'; };
+$('#hold').onclick = () => { ArcFeu.hold(!ArcFeu.held); hold(); }; hold();
 $('#forget').onclick = () => { saved.set(null); location.reload(); };
 // onglet laissé ouvert : on relit les données en y revenant
 document.addEventListener('visibilitychange', () => { if(!document.hidden && loadedAt && Date.now() - loadedAt > 6e5) load(true); });
