@@ -76,8 +76,20 @@ export async function collect({ key, players, state, config, fetch = globalThis.
         return (await get(config.region, `/riot/account/v1/accounts/by-riot-id/${encodeURIComponent(name)}/${encodeURIComponent(tag)}`)).puuid;
     };
     if (began < start) {
-        log('La saison n\'a pas commencé : rien à récupérer');
-        return { season: { name: config.season.name, start }, updatedAt: clock(), players, games: [], ranks: [], sync: {}, warnings };
+        // avant la saison : on contrôle seulement la clé et les comptes, pour corriger les erreurs à temps
+        let found = 0;
+        for (const [i, p] of players.entries()) {
+            const s = old.sync?.[p.id];
+            sync[p.id] = s?.riotId === p.riotId ? { ...s, done: {} } : empty(p);
+            try { sync[p.id].puuid ||= await account(p); await get(config.platform, `/lol/league/v4/entries/by-puuid/${sync[p.id].puuid}`); found++; } catch (e) {
+                if (e instanceof FatalError) throw e;
+                sync[p.id].puuid = null;   // redemandé au prochain passage
+                warnings.push(`${p.name} : ${e.status === 404 ? 'Riot ID introuvable' : 'compte non vérifié au dernier passage'}`);
+                log(`Joueur ${i + 1} : ${e.message}`);
+            }
+        }
+        log(`La saison n'a pas commencé. Clé acceptée, ${found} comptes trouvés sur ${players.length}`);
+        return { season: { name: config.season.name, start }, updatedAt: clock(), players, games: [], ranks: [], sync, warnings };
     }
 
     // Un joueur retiré de la liste disparaît des données. Si son Riot ID change, on garde tout quand c'est le même compte.

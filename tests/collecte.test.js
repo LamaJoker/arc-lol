@@ -68,8 +68,12 @@ test('rang ignoré tant qu\'aucune partie de la saison n\'est jouée', async () 
     const w = world(); w.ranks = { zoe: solo('DIAMOND', 'I', 50) };
     eq((await w.go(null)).ranks, []);
 });
-test('avant le début de saison : aucun appel', async () => {
-    const w = world(); w.now = START - H; eq((await w.go(null)).games, []); eq(w.calls.length, 0);
+test('avant la saison : clé et comptes contrôlés, aucune partie ni rang', async () => {
+    const w = world(); w.now = START - H; w.add('A', START - 2 * H, { zoe: [100, true] }); w.ranks = { zoe: solo('GOLD', 'I', 1) }; delete w.accounts['Max#1234'];
+    const a = await w.go(null); eq([a.games, a.ranks, a.warnings], [[], [], ['Max : Riot ID introuvable']]); ok(!w.calls.some(c => c.p.includes('/match/')));
+    w.accounts['Max#1234'] = 'max'; w.prefix = 'k2-'; const b = await w.go(a); eq(b.warnings, ['Zoé : compte non vérifié au dernier passage']); eq((await w.go(b)).warnings, []);
+    w.now = START + 2 * H; w.add('B', START + H, { zoe: [100, true] }); eq((await w.go(b)).games.map(g => g.id), ['B']);
+    w.now = START - H; w.fail = () => [401]; await assert.rejects(w.go(null), /Clé Riot refusée/);
 });
 test('panne sur une partie : reprise au passage suivant, même des jours après', async () => {
     const w = world();
