@@ -19,7 +19,7 @@ void main(){
     float edge = min(e.x, e.y) + (noise(p * .16) - .5) * 2.6, face = smoothstep(1.2, 3.6, edge);
     float grain = .62 + .7 * fbm(p * .085 + id * 3.1), lip = 1. + .55 * (1. - smoothstep(2., 8., f.y * 31.)) * face;
     vec3 wall = mix(vec3(.035, .026, .022), mix(vec3(.25, .115, .075), vec3(.2, .13, .1), hash(id + 4.)) * (.65 + .6 * hash(id)) * grain * lip, face);
-    // lumière et flammes de chaque colonne
+    // lumière et flammes de chaque foyer
     float light = .06 + .3 * exp(-p.y / 80.) * (.85 + .3 * noise(vec2(p.x * .01, T * 2.2))), fire = 0.;
     for(int i = 0; i < ${MAX}; i++){
         if(i >= N) break;
@@ -125,11 +125,12 @@ void main(){
         draw(performance.now()); wake();
         return true;
     }
-    // feu de cheminée ordinaire : quelques flammes au milieu, plus basses vers les bords
-    function hearth(el, share = .62) {
+    // feu de cheminée : des flammes au milieu, plus basses vers les bords.
+    // tall : hauteur en part du foyer (jusqu'à 1) ou en pixels ; wide : largeur maximale de la rangée de bûches
+    function hearth(el, tall = .62, wide = 760) {
         return mount(el, {
             width: w => Math.min(150, w / 5),
-            columns: (w, h) => { const n = 7, span = Math.min(w * .8, 760); return Array.from({ length: n }, (_, i) => { const k = (i - (n - 1) / 2) / (n / 2); return { x: w / 2 + k * span / 2, h: h * share * (1 - .62 * k * k) * (.86 + .14 * Math.sin(i * 2.4)) }; }); }
+            columns: (w, h) => { const span = Math.min(w * .8, wide), n = Math.max(7, Math.round(span / 105)); return Array.from({ length: n }, (_, i) => { const k = (i - (n - 1) / 2) / (n / 2); return { x: w / 2 + k * span / 2, h: (tall > 1 ? tall : h * tall) * (1 - .62 * k * k) * (.86 + .14 * Math.sin(i * 2.4)) }; }); }
         });
     }
     document.addEventListener('visibilitychange', () => document.hidden ? stop() : wake());

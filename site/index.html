@@ -12,7 +12,7 @@
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Alegreya+Sans:wght@400;500;700;800&family=Grenze+Gotisch:wght@500..800&display=swap">
 <style>
-/* Au coin du feu : un mur de briques dans le noir, éclairé seulement par les flammes. La hauteur de chaque flamme est un rang.
+/* Au coin du feu : un mur de briques dans le noir, éclairé par le foyer. Les étendards y pendent à la hauteur de leur rang.
    Ce qui gagne brûle (orange), ce qui perd est en cendre (gris bleu). */
 :root{
     color-scheme:dark;
@@ -61,11 +61,13 @@ nav a:focus-visible{outline-offset:-4px}
 /* la cheminée */
 .stage{position:relative; height:clamp(560px,78vh,800px); overflow:hidden; background:radial-gradient(90% 60% at 50% 100%,#5a2208,transparent 75%),#120b08}
 .fire{position:absolute; inset:0; width:100%; height:100%; display:block}
-.band{position:absolute; left:0; right:0; border-top:1px solid rgb(255 205 150 / .2)}
+.band{position:absolute; left:0; right:0; border-top:1px solid rgb(255 205 150 / .34)}
+.band:first-child{border-bottom:1px solid rgb(255 205 150 / .34)}
 .band:last-child{border-top-color:transparent}
 .band span{position:absolute; left:24px; bottom:.1em; font:700 1em/1 var(--big); color:#ffdcb2; text-shadow:0 1px 0 #000,0 0 14px #000,0 0 4px #000}
-.pole{position:absolute; left:0; bottom:0; width:34px; height:100%; margin-left:-17px; background:linear-gradient(to top,#ffc457,#ff8a1f 30%,#a5330a); transform-origin:bottom; will-change:transform}
-.lit .pole{display:none}
+/* chaque étendard pend au mur : deux chaînes et une tringle de fer */
+.chain{position:absolute; left:0; bottom:100%; height:100%; will-change:transform; background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='10' height='26'%3E%3Cg fill='none' stroke='%23000' stroke-width='4.4'%3E%3Crect x='2.5' y='1.5' width='5' height='13' rx='2.5'/%3E%3Cpath d='M5 13v13M5 0v3'/%3E%3C/g%3E%3Cg fill='none' stroke='%238a6a52' stroke-width='1.9'%3E%3Crect x='2.5' y='1.5' width='5' height='13' rx='2.5'/%3E%3Cpath d='M5 13v13M5 0v3'/%3E%3C/g%3E%3C/svg%3E") 9% 100%/10px 26px repeat-y,url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='10' height='26'%3E%3Cg fill='none' stroke='%23000' stroke-width='4.4'%3E%3Crect x='2.5' y='1.5' width='5' height='13' rx='2.5'/%3E%3Cpath d='M5 13v13M5 0v3'/%3E%3C/g%3E%3Cg fill='none' stroke='%238a6a52' stroke-width='1.9'%3E%3Crect x='2.5' y='1.5' width='5' height='13' rx='2.5'/%3E%3Cpath d='M5 13v13M5 0v3'/%3E%3C/g%3E%3C/svg%3E") 91% 100%/10px 26px repeat-y}
+.chain::after{content:""; position:absolute; left:calc(var(--o) * -1); right:calc(var(--o) * -1); bottom:-3px; height:7px; border-radius:4px; background:linear-gradient(#e2b48c,#6b4632 70%); box-shadow:0 2px 5px #000}
 .flag{position:absolute; left:0; top:0; text-decoration:none; color:var(--ink); background:linear-gradient(#0d0806,#1d100a 80%,#4a1f08); will-change:transform; clip-path:polygon(0 0,100% 0,100% calc(100% - 20px),50% 100%,0 calc(100% - 20px))}
 .flag .art::after{content:""; position:absolute; inset:0; background:linear-gradient(transparent 45%,rgb(255 110 20 / .42)); mix-blend-mode:soft-light}
 .flag .art{position:relative; aspect-ratio:1/1.22; overflow:hidden; background:#24170f; border-bottom:7px solid var(--c)}
@@ -282,7 +284,6 @@ summary{cursor:pointer; color:var(--ink2)}
     .band span{left:10px}
     .flag b{font-size:23px}
     .flag .r{font-size:13px}
-    .flag .pos{font-size:25px}
     .flag .cloth{padding-bottom:25px}
     .play{flex-wrap:wrap; padding:10px 14px}
     .play .btn{min-width:0; flex:1}
@@ -346,7 +347,6 @@ h1 + .pick{margin-top:16px}
 .num,.rank,.form i,.flag .pos,.matrix td b,.duel p b,.players .kda,.lpbars b,.play output,.plot text{font-variant-numeric:lining-nums tabular-nums}
 @media (max-width:860px){
     .band span{left:6px; font-family:var(--text)}
-    .flag .pos{font-size:16px}
     .flag .cloth{padding:6px 2px 24px}
     .flag b{overflow:visible; text-overflow:clip}
     .flag .r,.flag .r small{font-size:12px; line-height:1.1}
@@ -364,6 +364,13 @@ h1 + .pick{margin-top:16px}
     .matrix td{min-width:58px; padding:8px 4px}
     .matrix td b{font-size:18px}
 }
+.flag .pos{font-size:clamp(12px,calc(var(--fw) * .22),32px)}
+.slim .cloth{padding-left:2px; padding-right:2px}
+.tight .chain{background-size:10px 26px,0 0; background-position:50% 100%,0 0}
+.tight .flag .cloth{padding:6px 0 22px}
+.tight .flag b{writing-mode:vertical-rl; margin:0 auto 3px; font-size:15px; overflow:visible}
+.tight .flag .r{min-height:0; font-size:13px; line-height:1.1}
+.tight .flag .r small{font-size:12px}
 </style>
 </head>
 <body>
@@ -495,32 +502,40 @@ const art = (c, kind = 'splash') => `<img alt="" src="https://ddragon.leagueofle
 const clock = { f:1, playing:false, frame:0, last:0, alt:new Map() };   // f : avancement dans la saison, alt : hauteur affichée de chacun
 function stageHTML(G){
     return `<div class="stage" role="group" aria-label="Rang ${QUEUES[rankQ()]} de chacun, du Fer en bas aux paliers du haut"><div class="bands" aria-hidden="true"></div>
-    ${D.players.map(p => { const c = S.champions(G, p.id)[0]?.key; return `<i class="pole" data-pole="${esc(p.id)}"></i><a class="flag" data-flag="${esc(p.id)}" href="#joueur/${encodeURIComponent(p.id)}" style="--c:${color.get(p.id)}"><span class="art" style="display:block">${c ? art(c, 'loading') : `<span class="init" aria-hidden="true">${esc(p.name.slice(0, 1))}</span>`}<span class="pos"></span></span><span class="cloth"><b>${esc(p.name)}</b><span class="r"></span></span></a>`; }).join('')}</div>
+    ${D.players.map(p => { const c = S.champions(G, p.id)[0]?.key; return `<i class="chain" data-chain="${esc(p.id)}"></i><a class="flag" data-flag="${esc(p.id)}" href="#joueur/${encodeURIComponent(p.id)}" style="--c:${color.get(p.id)}"><span class="art" style="display:block">${c ? art(c, 'loading') : `<span class="init" aria-hidden="true">${esc(p.name.slice(0, 1))}</span>`}<span class="pos"></span></span><span class="cloth"><b>${esc(p.name)}</b><span class="r"></span></span></a>`; }).join('')}</div>
     <div class="play"><button class="btn" id="play"></button><input type="range" id="scrub" min="0" max="1000" step="1" aria-label="Date dans la saison"><output id="date"></output></div>`;
 }
 function startStage(){
     cancelAnimationFrame(clock.frame);
     const box = $('.stage'); if(!box) return;
     const x0 = Math.max(D.season.start, since()), x1 = Math.max(x0 + 1, D.updatedAt), W = box.clientWidth, H = box.clientHeight, n = D.players.length;
-    const list = D.players.map(p => ({ id:p.id, pts:S.rankHistory(D, p.id, rankQ(), since()), flag:box.querySelector(`[data-flag="${CSS.escape(p.id)}"]`), pole:box.querySelector(`[data-pole="${CSS.escape(p.id)}"]`) }));
+    const list = D.players.map(p => ({ id:p.id, pts:S.rankHistory(D, p.id, rankQ(), since()), flag:box.querySelector(`[data-flag="${CSS.escape(p.id)}"]`), chain:box.querySelector(`[data-chain="${CSS.escape(p.id)}"]`) }));
     // les étendards laissent la place aux noms des paliers, à gauche, quand l'écran est assez large
-    const left = W > 860 ? 210 : 66, cell = Math.min(230, (W - left - 4) / n), fw = Math.min(158, cell - (W > 860 ? 24 : 4)), x = i => left + (W - left - 4 - cell * n) / 2 + cell * (i + .5);
+    const left = W > 860 ? 210 : 66, cell = Math.min(230, (W - left - 4) / n), fw = Math.min(158, H * .165, cell - (W > 860 ? 24 : 4)), tight = fw < 50, x = i => left + (W - left - 4 - cell * n) / 2 + cell * (i + .5);
     stageH = H;
+    // très étroit (petit écran, beaucoup de joueurs) : prénom à la verticale et rang abrégé
+    box.classList.toggle('slim', fw < 90); box.classList.toggle('tight', tight);
+    box.style.setProperty('--fw', fw + 'px'); box.style.setProperty('--o', Math.max(0, Math.min(5, (cell - fw) / 2 - 1)) + 'px');
+    const short = r => ({ MASTER:'M', GRANDMASTER:'GM', CHALLENGER:'C' })[r.tier] || S.rankLabel(r)[0] + ({ I:1, II:2, III:3, IV:4 })[r.div];
     // le prénom rétrécit s'il est plus large que son étendard, pour rester entier
     list.forEach(l => {
-        l.flag.style.width = fw + 'px';
+        l.flag.style.width = l.chain.style.width = fw + 'px';
         const b = l.flag.querySelector('b'); b.style.fontSize = '';
-        const k = (fw - 4) / b.scrollWidth; if(k < 1) b.style.fontSize = Math.max(12, Math.floor(parseFloat(getComputedStyle(b).fontSize) * k)) + 'px';
+        // libellé le plus long, le temps de mesurer : la hauteur reste la même à chaque passage
+        l.flag.querySelector('.r').innerHTML = tight ? 'E4<small>100</small>' : 'Émeraude III<small>100 LP</small>';
+        const k = tight ? 1 : b.clientWidth / b.scrollWidth; if(k < 1) b.style.fontSize = Math.max(12, Math.floor(parseFloat(getComputedStyle(b).fontSize) * k)) + 'px';
     });
-    const fh = Math.max(...list.map(l => l.flag.offsetHeight)), ground = 14, top = Math.max(500, ...list.flatMap(l => l.pts.map(o => o.v))), scale = (H - ground - fh - 18) / top;
+    const fh = Math.max(...list.map(l => l.flag.offsetHeight)), ground = Math.round(Math.min(W > 860 ? 110 : 84, H * .2)), top = Math.max(500, ...list.flatMap(l => l.pts.map(o => o.v))), scale = (H - ground - fh - 18) / top;
+    // la tringle est accrochée au rang : le Fer commence donc une hauteur d'étendard au-dessus du feu
+    const floor = ground + fh;
     let bands = '';
     for(let i = 0; i < 8; i++){
-        const y = i ? ground + i * 400 * scale : 0, h = Math.min(H, ground + (i + 1) * 400 * scale) - y; if(h <= 0) break;
-        bands += `<div class="band" style="bottom:${y}px;height:${h}px;font-size:${Math.min(W > 860 ? 46 : 14, (i ? h : h - ground) * .72)}px">${h > 18 ? `<span>${S.TIER_FR[i]}</span>` : ''}</div>`;
+        const y = floor + i * 400 * scale, h = Math.min(H, floor + (i + 1) * 400 * scale) - y; if(h <= 0) break;
+        bands += `<div class="band" style="bottom:${y}px;height:${h}px;font-size:${Math.min(W > 860 ? 46 : 14, h * .72)}px">${h > 13 ? `<span>${S.TIER_FR[i]}</span>` : ''}</div>`;
     }
     box.querySelector('.bands').innerHTML = bands;
-    // chaque flamme monte jusque sous l'étendard de son joueur
-    ArcFeu.mount(box, { width:() => fw * .92, columns:() => list.map((l, i) => ({ x:x(i), h:ground + (l.v || 0) * scale + 24 })) });
+    // un seul feu de cheminée, au pied du mur
+    ArcFeu.hearth(box, W > 860 ? 155 : 135, 1150);
     const btn = $('#play'); btn.hidden = still.matches;
     const scrub = $('#scrub'), out = $('#date');
     const label = () => { const t = clock.playing ? 'Pause' : clock.f < 1 ? 'Continuer' : 'Rejouer la saison'; if(btn.textContent !== t) btn.textContent = t; };
@@ -530,17 +545,17 @@ function startStage(){
         const t = x0 + (x1 - x0) * clock.f; let moving = false;
         for(const l of list){
             l.now = null; for(const o of l.pts){ if(o.t > t) break; l.now = o; }
-            const goal = l.now?.v ?? 0; let v = clock.alt.get(l.id) ?? goal;
+            const goal = l.now?.v ?? -24 / scale;   // non classé : sous la ligne du Fer
+            let v = clock.alt.get(l.id) ?? goal;
             v = still.matches ? goal : v + (goal - v) * (1 - Math.exp(-dt / 110)); if(Math.abs(goal - v) < .4) v = goal; else moving = true;
             clock.alt.set(l.id, v); l.v = v;
         }
         const order = [...list].sort((a, b) => (b.now?.v ?? -1) - (a.now?.v ?? -1));
         list.forEach((l, i) => {
             const up = ground + l.v * scale;
-            l.flag.style.transform = `translate(${x(i) - fw / 2}px,${H - up - fh}px)`;
-            l.pole.style.transform = `translateX(${x(i)}px) scaleY(${(up + 8) / H})`;
+            l.flag.style.transform = l.chain.style.transform = `translate(${x(i) - fw / 2}px,${H - up - fh}px)`;
             const key = l.now ? l.now.tier + l.now.div + l.now.lp + order.indexOf(l) : 'x';
-            if(key !== l.key){ l.key = key; l.flag.querySelector('.pos').textContent = l.now ? order.indexOf(l) + 1 : '–'; l.flag.querySelector('.r').innerHTML = l.now ? `${S.rankLabel(l.now)}<small>${l.now.lp} LP</small>` : 'Non classé'; }
+            if(key !== l.key){ l.key = key; l.flag.querySelector('.pos').textContent = l.now ? order.indexOf(l) + 1 : '–'; l.flag.querySelector('.r').innerHTML = l.now ? tight ? `${short(l.now)}<small>${l.now.lp}</small>` : `${S.rankLabel(l.now)}<small>${l.now.lp} LP</small>` : tight ? '–' : 'Non classé'; }
         });
         const d = day(t); if(out.textContent !== d){ out.textContent = d; scrub.setAttribute('aria-valuetext', d); }
         scrub.value = clock.f * 1000; label(); ArcFeu.redraw();
