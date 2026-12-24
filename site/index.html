@@ -436,7 +436,7 @@ function startStage(){
             l.flag.style.transform = `translate(${x(i) - fw / 2}px,${H - up - fh}px)`;
             l.pole.style.transform = `translateX(${x(i)}px) scaleY(${(up + 8) / H})`;
             const key = l.now ? l.now.tier + l.now.div + l.now.lp + order.indexOf(l) : 'x';
-            if(key !== l.key){ l.key = key; l.flag.querySelector('.pos').textContent = l.now ? order.indexOf(l) + 1 : '–'; l.flag.querySelector('.r').innerHTML = l.now ? `${S.rankLabel(l.now)}<small>${l.now.lp} LP</small>` : 'Pas classé'; }
+            if(key !== l.key){ l.key = key; l.flag.querySelector('.pos').textContent = l.now ? order.indexOf(l) + 1 : '–'; l.flag.querySelector('.r').innerHTML = l.now ? `${S.rankLabel(l.now)}<small>${l.now.lp} LP</small>` : 'Non classé'; }
         });
         const d = day(t); if(out.textContent !== d){ out.textContent = d; scrub.setAttribute('aria-valuetext', d); }
         scrub.value = clock.f * 1000; label();
@@ -467,7 +467,7 @@ function clash(d, G, cls){
 function pageDuos(){
     const G = current(), all = S.duos(G);
     if(!all.length) return `<section class="wrap">${empty('Aucune partie jouée ensemble avec ces filtres.')}</section>`;
-    const { best, worst } = S.bestWorst(all), most = [...all].sort((a, b) => b.n - a.n)[0];
+    const { best, worst:last } = S.bestWorst(all), worst = last?.wr < .5 ? last : null, most = [...all].sort((a, b) => b.n - a.n)[0];
     const find = (a, b) => all.find(d => (d.a === a && d.b === b) || (d.a === b && d.b === a));
     const cell = (a, b) => {
         if(a === b) return '<td class="no" aria-label="même joueur"></td>';
