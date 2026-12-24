@@ -4,7 +4,9 @@ Le site tourne gratuitement sur GitHub : un programme passe toutes les 30 minute
 
 Le dépôt doit être **public** pour que ce soit gratuit. Le code du site sera donc visible, mais pas vos données : noms, parties et rangs sont chiffrés avec le code d'accès, et rien de tout ça n'apparaît dans les journaux.
 
-## Les secrets (dépôt > Settings > Secrets and variables > Actions)
+## Les secrets
+
+À saisir ici : https://github.com/LamaJoker/arc-lol/settings/secrets/actions
 
 | Nom | Contenu |
 |---|---|
@@ -15,7 +17,7 @@ Le dépôt doit être **public** pour que ce soit gratuit. Le code du site sera 
 Garde le code quelque part : personne ne peut le retrouver, et sans lui l'historique est perdu.
 
 ## Ordre à suivre
-1. Créer le dépôt, puis choisir **GitHub Actions** dans Settings > Pages > Source.
+1. ~~Créer le dépôt et régler Pages~~ : fait, https://github.com/LamaJoker/arc-lol
 2. Ajouter les trois secrets.
 3. Envoyer le projet : le premier passage part tout seul.
 
